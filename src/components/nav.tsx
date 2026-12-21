@@ -77,7 +77,7 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-surface lg:hidden">
+        <div id="mobile-menu" className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-surface lg:hidden">
           <nav aria-label="Mobile" className="wrap flex flex-col py-4">
             {navLinks.map((l) => (
               <Link
