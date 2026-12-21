@@ -60,7 +60,7 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
 
         {cities.map((c) => {
           const [x, y] = c.xy;
-          const r = 5.5 + Math.sqrt(c.people.length) * 3.4;
+          const r = 3.6 + Math.sqrt(c.people.length) * 1.7;
           const isHome = c.city === HOME;
           const isSel = selected === c.city;
           return (
@@ -74,9 +74,10 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
               onClick={(e) => { e.stopPropagation(); toggle(c.city); }}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c.city); } else if (e.key === "Escape") setSelected(null); }}
             >
-              <circle cx={x} cy={y} r={Math.max(r * 2.3, 14)} fill={isHome ? "#c0342c" : "#15734a"} opacity={isSel ? 0.22 : 0.12} />
+              <circle cx={x} cy={y} r={Math.max(r + 8, 14)} fill="transparent" />
+              <circle cx={x} cy={y} r={Math.max(r * 1.8, 9)} fill={isHome ? "#c0342c" : "#15734a"} opacity={isSel ? 0.2 : 0.1} />
               {isHome && <circle cx={x} cy={y} r={r} fill="none" stroke="#c0342c" strokeWidth={1.5} className="map-pulse" />}
-              <circle cx={x} cy={y} r={r} fill={isHome ? "#c0342c" : "#0f5a3a"} stroke={isSel ? "#d9a21f" : "#ffffff"} strokeWidth={isSel ? 2.6 : 1.6} />
+              <circle cx={x} cy={y} r={r} fill={isHome ? "#c0342c" : "#0f5a3a"} stroke={isSel ? "#d9a21f" : "#ffffff"} strokeWidth={isSel ? 2.2 : 1.3} />
             </g>
           );
         })}
@@ -85,7 +86,7 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
           <Bloom
             key={sel.city}
             x={sel.xy[0]} y={sel.xy[1]} people={sel.people} city={sel.city}
-            nodeR={5.5 + Math.sqrt(sel.people.length) * 3.4}
+            nodeR={3.6 + Math.sqrt(sel.people.length) * 1.7}
             bounds={[0, W]} below={sel.xy[1] < VIEW_Y + 70}
           />
         )}

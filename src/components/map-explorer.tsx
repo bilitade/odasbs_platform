@@ -236,7 +236,7 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
               {cities.map((c) => {
                 const isHome = c.city === HOME;
                 const isSel = selected === c.city;
-                const r = (6 + Math.sqrt(c.people.length) * 3.6) * inv;
+                const r = (4 + Math.sqrt(c.people.length) * 1.9) * inv;
                 return (
                   <g
                     key={c.city}
@@ -250,7 +250,8 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
                     onClick={() => (isSel ? setSelected(null) : focusCity(c.city))}
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); isSel ? setSelected(null) : focusCity(c.city); } }}
                   >
-                    <circle r={r * 2.2} fill={isHome ? "#c0342c" : "#15734a"} opacity={isSel ? 0.22 : 0.12} />
+                    <circle r={Math.max(r + 8 * inv, 12 * inv)} fill="transparent" />
+                    <circle r={r * 1.8} fill={isHome ? "#c0342c" : "#15734a"} opacity={isSel ? 0.22 : 0.12} />
                     {isHome && <circle r={r} fill="none" stroke="#e5524a" strokeWidth={1.5} className="map-pulse" />}
                     <circle r={r} fill={isHome ? "#c0342c" : "#0f5a3a"} stroke={isSel ? "#d9a21f" : "#ffffff"} strokeWidth={(isSel ? 3 : 1.5) * inv} />
                     {(c.people.length > 1 || r > 7) && (
@@ -268,7 +269,7 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
               })}
               {sel && (
                 <g key={sel.city}>
-                  <Bloom x={sel.xy[0]} y={sel.xy[1]} people={sel.people} s={inv} city={sel.city} nodeR={(6 + Math.sqrt(sel.people.length) * 3.6) * inv} />
+                  <Bloom x={sel.xy[0]} y={sel.xy[1]} people={sel.people} s={inv} city={sel.city} nodeR={(4 + Math.sqrt(sel.people.length) * 1.9) * inv} />
                 </g>
               )}
             </g>
