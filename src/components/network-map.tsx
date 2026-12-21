@@ -45,10 +45,6 @@ export function NetworkMap({ cities }: { cities: { city: string; n: number }[] }
           );
         })}
       </svg>
-      <figcaption className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
-        <span className="flex items-center gap-2"><i className="inline-block h-2.5 w-2.5 rounded-full bg-oro-red" /> Addis Ababa, where it began</span>
-        <span className="flex items-center gap-2"><i className="inline-block h-2.5 w-2.5 rounded-full bg-odaa-700" /> Cities where alumni live (larger means more)</span>
-      </figcaption>
     </figure>
   );
 }
