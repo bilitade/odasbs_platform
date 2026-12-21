@@ -17,14 +17,14 @@ export default async function Article({ params }: PageProps<"/news/[slug]">) {
   if (!n) notFound();
 
   return (
-    <article className="wrap max-w-3xl py-10 md:py-16">
-      <Link href="/news" className="link-u text-sm">All news</Link>
-      <header className="mt-8">
+    <article className="wrap max-w-3xl py-5 md:py-8">
+      <Link href="/news" className="link-u text-[0.8125rem]">All news</Link>
+      <header className="mt-4">
         <span className="badge">{n.category}</span>
-        <h1 className="t-h1 mt-4 text-odaa-900">{n.title}</h1>
-        <p className="mt-4 text-sm text-muted">{new Date(n.date).toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" })}</p>
+        <h1 className="t-h1 mt-2.5 text-odaa-900">{n.title}</h1>
+        <p className="mt-2 text-xs text-muted">{new Date(n.date).toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" })}</p>
       </header>
-      <div className="mt-8 space-y-5 text-lg leading-relaxed">
+      <div className="mt-5 space-y-3.5 text-[1.0625rem] leading-relaxed">
         {n.body.split("\n\n").map((p, i) => <p key={i}>{p}</p>)}
       </div>
     </article>

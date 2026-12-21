@@ -29,10 +29,10 @@ export function Footer({ signedIn = false }: { signedIn?: boolean }) {
 export function PageHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub: string }) {
   return (
     <section className="border-b border-line bg-odaa-50">
-      <div className="wrap py-8 md:py-10">
-        {eyebrow && <p className="t-eyebrow mb-4">{eyebrow}</p>}
+      <div className="wrap py-5 md:py-7">
+        {eyebrow && <p className="t-eyebrow mb-2">{eyebrow}</p>}
         <h1 className="t-h1 text-odaa-900">{title}</h1>
-        <p className="t-lead mt-4 max-w-2xl">{sub}</p>
+        <p className="t-lead mt-2 max-w-2xl">{sub}</p>
       </div>
     </section>
   );
