@@ -38,11 +38,11 @@ export default async function Directory({ searchParams }: PageProps<"/admin/dire
         <Sel name="link" label="Account" value={v("link")} options={[["linked", "Has an account"], ["unlinked", "No account"]]} />
         <div>
           <label className="label !text-xs" htmlFor="f-from">Class from</label>
-          <input id="f-from" name="from" type="number" min={FIRST_YEAR} max={2100} defaultValue={v("from")} className="field !min-h-10 !text-sm" />
+          <input id="f-from" name="from" type="number" min={FIRST_YEAR} max={2100} defaultValue={v("from")} className="field !min-h-[38px] !text-sm" />
         </div>
         <div>
           <label className="label !text-xs" htmlFor="f-to">Class to</label>
-          <input id="f-to" name="to" type="number" min={FIRST_YEAR} max={2100} defaultValue={v("to")} className="field !min-h-10 !text-sm" />
+          <input id="f-to" name="to" type="number" min={FIRST_YEAR} max={2100} defaultValue={v("to")} className="field !min-h-[38px] !text-sm" />
         </div>
         <label className="flex min-h-10 items-center gap-2 self-end text-sm font-semibold">
           <input type="checkbox" name="mentor" value="1" defaultChecked={v("mentor") === "1"} className="h-4 w-4 accent-odaa-700" /> Mentors only

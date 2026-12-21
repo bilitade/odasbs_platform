@@ -27,7 +27,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Light theme" : "Dark theme"}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink/75 transition-all hover:border-odaa-600 hover:bg-odaa-50 hover:text-odaa-700 active:scale-95"
+      className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-line text-ink/75 transition-all hover:border-odaa-600 hover:bg-odaa-50 hover:text-odaa-700 active:scale-95"
     >
       {/* Both icons render so server and client markup match; CSS shows the right one. */}
       <LuMoonStar className="theme-moon" size={18} aria-hidden />

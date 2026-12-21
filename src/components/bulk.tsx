@@ -31,7 +31,7 @@ export function BulkButton({ op, children, confirm, danger }: { op: string; chil
         if (n === 0) { e.preventDefault(); window.alert("Tick at least one row first."); return; }
         if (confirm && !window.confirm(confirm.replace("{n}", String(n)))) e.preventDefault();
       }}
-      className={`btn !min-h-9 text-sm ${danger ? "border border-oro-red/40 text-oro-red hover:bg-red-50" : "btn-secondary"}`}
+      className={`btn !min-h-[34px] text-sm ${danger ? "border border-oro-red/40 text-oro-red hover:bg-red-50" : "btn-secondary"}`}
     >
       {children}
     </button>

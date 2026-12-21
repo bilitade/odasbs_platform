@@ -40,7 +40,7 @@ export function DirectoryFilters({ countries, fields, schools, years, values, ac
     go();
   }
 
-  const sel = "field !min-h-10 !text-sm";
+  const sel = "field !min-h-[38px] !text-sm";
   return (
     <form
       ref={form}

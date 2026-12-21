@@ -32,7 +32,7 @@ export function ListHead({ title, sub, href, cta }: { title: string; sub?: strin
         <h2 className="t-h3 text-odaa-900">{title}</h2>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
-      {href && <Link href={href} className="btn btn-primary !min-h-10 text-sm">{cta}</Link>}
+      {href && <Link href={href} className="btn btn-primary !min-h-[38px] text-sm">{cta}</Link>}
     </div>
   );
 }

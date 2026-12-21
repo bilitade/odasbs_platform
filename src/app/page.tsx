@@ -30,7 +30,7 @@ export default async function Home() {
       {/* Hero: same container as every other section; photo is a framed image, not a backdrop */}
       <section className="wrap grid items-center gap-10 pb-10 pt-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:pb-14 lg:pt-10">
         <div>
-          <h1 className="text-[clamp(2.1rem,1.3rem+3vw,3.1rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-odaa-900">Once ODASBS, always ODASBS.</h1>
+          <h1 className="text-[clamp(1.9rem,1.2rem+2.6vw,2.75rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-odaa-900">Once ODASBS, always ODASBS.</h1>
           <p className="t-lead mt-6 max-w-lg">
             1,500 graduates in {countries} countries, held together by the same four years. Join the network and find your class again.
           </p>

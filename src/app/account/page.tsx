@@ -37,8 +37,8 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <span className="badge">{badge}</span>
           <div className="flex gap-2">
-            {v.role === "admin" && <Link href="/admin" className="btn btn-primary !min-h-10 text-sm">Admin dashboard</Link>}
-            <SignOut className="btn btn-secondary !min-h-10 text-sm" />
+            {v.role === "admin" && <Link href="/admin" className="btn btn-primary !min-h-[38px] text-sm">Admin dashboard</Link>}
+            <SignOut className="btn btn-secondary !min-h-[38px] text-sm" />
           </div>
         </div>
 

@@ -53,17 +53,17 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
           {viewer ? (
             <>
               {viewer.admin && <Link href="/admin" className="hidden px-2 text-[0.8125rem] font-semibold text-ink/75 hover:text-odaa-600 sm:block">Admin</Link>}
-              <Link href="/account" className="btn btn-secondary !min-h-9 !px-3.5 text-[0.8125rem] max-sm:hidden">My account</Link>
+              <Link href="/account" className="btn btn-secondary !min-h-[36px] !px-3.5 text-[0.8125rem] max-sm:hidden">My account</Link>
             </>
           ) : (
             <>
               <Link href="/sign-in" className="hidden px-2 text-[0.8125rem] font-semibold text-ink/75 hover:text-odaa-600 sm:block">Sign in</Link>
-              <Link href="/sign-up" className="btn btn-primary !min-h-9 !px-3.5 text-[0.8125rem] max-sm:hidden">Join the network</Link>
+              <Link href="/sign-up" className="btn btn-primary !min-h-[36px] !px-3.5 text-[0.8125rem] max-sm:hidden">Join the network</Link>
             </>
           )}
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line lg:hidden"
+            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-md border border-line lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"

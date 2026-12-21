@@ -71,20 +71,20 @@ export default async function Member({ params, searchParams }: PageProps<"/admin
                   </optgroup>
                 </select>
               </div>
-              <button className="btn btn-primary !min-h-10 text-sm">{r.status === "pending" ? "Approve" : "Update link"}</button>
+              <button className="btn btn-primary !min-h-[38px] text-sm">{r.status === "pending" ? "Approve" : "Update link"}</button>
             </form>
           )}
           {r.status === "pending" && r.role !== "admin" && (
-            <form action={rejectMember}><input type="hidden" name="userId" value={r.id} /><button className="btn btn-secondary !min-h-10 text-sm">Decline</button></form>
+            <form action={rejectMember}><input type="hidden" name="userId" value={r.id} /><button className="btn btn-secondary !min-h-[38px] text-sm">Decline</button></form>
           )}
           {r.status !== "pending" && r.role !== "admin" && (
-            <form action={reopenMember}><input type="hidden" name="userId" value={r.id} /><input type="hidden" name="back" value={r.status} /><button className="btn btn-secondary !min-h-10 text-sm">Move to pending</button></form>
+            <form action={reopenMember}><input type="hidden" name="userId" value={r.id} /><input type="hidden" name="back" value={r.status} /><button className="btn btn-secondary !min-h-[38px] text-sm">Move to pending</button></form>
           )}
           {r.status === "approved" && !self && (
             <form action={setRole}>
               <input type="hidden" name="userId" value={r.id} />
               <input type="hidden" name="role" value={r.role === "admin" ? "member" : "admin"} />
-              <button className="btn btn-secondary !min-h-10 text-sm">{r.role === "admin" ? "Remove admin" : "Make admin"}</button>
+              <button className="btn btn-secondary !min-h-[38px] text-sm">{r.role === "admin" ? "Remove admin" : "Make admin"}</button>
             </form>
           )}
           {!self && (

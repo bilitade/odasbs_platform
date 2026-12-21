@@ -73,9 +73,9 @@ export function FilterForm({ base, sp, keep = [], children, exportKind }: {
           </>
         ) : children}
         <div className="col-span-full flex flex-wrap items-end gap-2">
-          <button className="btn btn-primary !min-h-10 text-sm">Apply filters</button>
-          <Link href={base} className="btn btn-secondary !min-h-10 text-sm">Reset</Link>
-          <a href={exportHref} className="btn btn-secondary !min-h-10 text-sm sm:ml-auto" download>
+          <button className="btn btn-primary !min-h-[38px] text-sm">Apply filters</button>
+          <Link href={base} className="btn btn-secondary !min-h-[38px] text-sm">Reset</Link>
+          <a href={exportHref} className="btn btn-secondary !min-h-[38px] text-sm sm:ml-auto" download>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12" /></svg>
             Export CSV
           </a>
@@ -89,7 +89,7 @@ export function Sel({ name, label, value, options, all = "All" }: { name: string
   return (
     <div>
       <label className="label !text-xs" htmlFor={`f-${name}`}>{label}</label>
-      <select id={`f-${name}`} name={name} defaultValue={value ?? ""} className="field !min-h-10 !text-sm">
+      <select id={`f-${name}`} name={name} defaultValue={value ?? ""} className="field !min-h-[38px] !text-sm">
         <option value="">{all}</option>
         {options.map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o}>{o}</option>))}
       </select>
@@ -101,7 +101,7 @@ export function SearchBox({ value, placeholder }: { value?: string; placeholder:
   return (
     <div className="sm:col-span-2">
       <label className="label !text-xs" htmlFor="f-q">Search</label>
-      <input id="f-q" name="q" type="search" defaultValue={value} placeholder={placeholder} className="field !min-h-10 !text-sm" />
+      <input id="f-q" name="q" type="search" defaultValue={value} placeholder={placeholder} className="field !min-h-[38px] !text-sm" />
     </div>
   );
 }
