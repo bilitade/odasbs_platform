@@ -35,7 +35,7 @@ export default async function Member({ params, searchParams }: PageProps<"/admin
     <>
       <Link href="/admin/members" className="mb-6 inline-block text-sm font-bold text-odaa-800 underline underline-offset-4">← Back to members</Link>
       <Flash msg={sp.msg} />
-      <div className="panel p-5 sm:p-8">
+      <div className="panel p-4 sm:p-5">
         <p className="flex flex-wrap items-center gap-2 text-xl font-bold text-odaa-900">
           {r.name}
           {r.role === "admin" && <span className="badge !bg-oro-gold/25 !text-odaa-900">Admin</span>}

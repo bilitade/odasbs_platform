@@ -34,20 +34,20 @@ export async function SimpleAdminList({ sp, cfg }: { sp: SP; cfg: Cfg }) {
       </FilterForm>
       {rows.length === 0 ? <Empty>Nothing matches these filters.</Empty> : (
         <div className="panel overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
+          <table className="w-full min-w-[36rem] text-[0.8125rem]">
             <thead className="border-b border-line bg-odaa-50">
               <tr>
                 <SortTh {...th} col="title">Title</SortTh>
                 {cfg.cols.map((c) => c.sort ? <SortTh key={c.head} {...th} col={c.sort}>{c.head}</SortTh> : (
-                  <th key={c.head} scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted">{c.head}</th>
+                  <th key={c.head} scope="col" className="px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted">{c.head}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-odaa-50/60">
-                  <td className="px-4 py-3"><Link href={`${cfg.base}/${r.id}`} className="font-bold text-odaa-900 hover:text-odaa-600">{r.title}</Link><span className="block text-xs text-muted">{cfg.primary(r)}</span></td>
-                  {cfg.cols.map((c) => <td key={c.head} className="whitespace-nowrap px-4 py-3">{c.cell(r)}</td>)}
+                  <td className="px-3 py-2"><Link href={`${cfg.base}/${r.id}`} className="font-bold text-odaa-900 hover:text-odaa-600">{r.title}</Link><span className="block text-xs text-muted">{cfg.primary(r)}</span></td>
+                  {cfg.cols.map((c) => <td key={c.head} className="whitespace-nowrap px-3 py-2">{c.cell(r)}</td>)}
                 </tr>
               ))}
             </tbody>

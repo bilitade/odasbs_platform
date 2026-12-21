@@ -23,7 +23,7 @@ export function AdminTabs({ pending }: { pending: number }) {
             key={t.href}
             href={t.href}
             aria-current={on ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3.5 text-sm font-bold transition-colors ${
+            className={`flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 text-[0.8125rem] font-bold transition-colors ${
               on ? "border-oro-gold text-odaa-900" : "border-transparent text-muted hover:text-odaa-700"
             }`}
           >

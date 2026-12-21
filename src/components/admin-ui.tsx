@@ -15,28 +15,28 @@ export function Flash({ msg }: { msg?: string | string[] }) {
   const m = bulk !== null ? (["ok", `Updated ${bulk} ${bulk === 1 ? "record" : "records"}.`] as ["ok", string]) : raw ? MESSAGES[raw] : undefined;
   if (!m) return null;
   return (
-    <p role={m[0] === "err" ? "alert" : "status"} className={`mb-6 rounded-md p-3 text-sm font-semibold ${m[0] === "err" ? "bg-red-50 text-oro-red" : "bg-odaa-50 text-odaa-800"}`}>
+    <p role={m[0] === "err" ? "alert" : "status"} className={`mb-4 rounded-md px-3 py-2 text-sm font-semibold ${m[0] === "err" ? "bg-red-50 text-oro-red" : "bg-odaa-50 text-odaa-800"}`}>
       {m[1]}
     </p>
   );
 }
 
 export function FormError({ show, children }: { show: boolean; children: React.ReactNode }) {
-  return show ? <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm font-semibold text-oro-red">{children}</p> : null;
+  return show ? <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-oro-red">{children}</p> : null;
 }
 
 export function ListHead({ title, sub, href, cta }: { title: string; sub?: string; href?: string; cta?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="t-h3 text-odaa-900">{title}</h2>
+        <h2 className="text-lg font-extrabold tracking-tight text-odaa-900">{title}</h2>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
-      {href && <Link href={href} className="btn btn-primary !min-h-[38px] text-sm">{cta}</Link>}
+      {href && <Link href={href} className="btn btn-primary !min-h-[34px] !px-3.5 text-[0.8125rem]">{cta}</Link>}
     </div>
   );
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="panel p-8 text-center text-muted">{children}</p>;
+  return <p className="panel p-6 text-center text-sm text-muted">{children}</p>;
 }

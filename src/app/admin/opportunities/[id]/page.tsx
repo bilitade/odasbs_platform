@@ -18,7 +18,7 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
     <>
       <Link href="/admin/opportunities" className="mb-6 inline-block text-sm font-bold text-odaa-800 underline underline-offset-4">← Back to opportunities</Link>
       <FormError show={!!e}>Please fill in the required fields. A link must start with https://</FormError>
-      <form action={saveJob} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+      <form action={saveJob} className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5 sm:p-8">
         <input type="hidden" name="id" value={j?.id ?? 0} />
         <h2 className="t-h3 text-odaa-900 sm:col-span-2">{j ? "Edit opportunity" : "New opportunity"}</h2>
         <div className="sm:col-span-2">

@@ -73,7 +73,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
 
 function ApplicationForm({ app }: { app?: App }) {
   return (
-    <form action={submitApplication} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+    <form action={submitApplication} className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5 sm:p-8">
       <div className="sm:col-span-2">
         <h2 className="t-h3 text-odaa-900">{app ? "Your details" : "Tell us about your time at ODASBS"}</h2>
         <p className="mt-1 text-sm text-muted">Only the committee sees this until you are approved.</p>
@@ -137,7 +137,7 @@ function ProfileForm({ p }: { p: Mine }) {
           <span className="text-sm text-muted">Hidden from the directory and map</span>
         )}
       </div>
-      <form action={updateProfile} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+      <form action={updateProfile} className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5 sm:p-8">
         <h2 className="t-h3 text-odaa-900 sm:col-span-2">My profile</h2>
         <div>
           <label className="label" htmlFor="profession">Profession</label>

@@ -28,7 +28,7 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/d
       <FormError show={e === "1"}>Please fill in the name, class year, campus, country and profession.</FormError>
       <FormError show={e === "contact"}>Check the contact details: a valid email, a LinkedIn link starting with https:// and a phone number.</FormError>
       <FormError show={e === "linked"}>That account is already linked to another record.</FormError>
-      <form action={saveAlumnus} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+      <form action={saveAlumnus} className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5 sm:p-8">
         <input type="hidden" name="id" value={a?.id ?? 0} />
         <h2 className="t-h3 text-odaa-900 sm:col-span-2">{a ? a.name : "New alumnus"}</h2>
         <div className="sm:col-span-2">

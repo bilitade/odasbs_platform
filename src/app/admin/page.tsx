@@ -8,10 +8,10 @@ type Row = { k: string; n: number };
 function Bars({ title, rows, href }: { title: string; rows: Row[]; href: (k: string) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.n));
   return (
-    <section className="panel p-5">
-      <h3 className="mb-4 font-bold text-odaa-900">{title}</h3>
+    <section className="panel p-4">
+      <h3 className="mb-3 text-sm font-bold text-odaa-900">{title}</h3>
       {rows.length === 0 ? <p className="text-sm text-muted">No data yet.</p> : (
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {rows.map((r) => (
             <li key={r.k}>
               <Link href={href(r.k)} className="group block">
@@ -53,24 +53,24 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <Flash msg={msg} />
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
         {stats.map((s) => (
           <li key={s.l}>
-            <Link href={s.href} className={`panel block p-5 transition-colors hover:border-odaa-600 ${s.hot ? "!border-oro-gold bg-amber-50/50" : ""}`}>
-              <span className="block text-3xl font-extrabold tracking-tight text-odaa-900">{s.n}</span>
-              <span className="mt-1 block text-sm text-muted">{s.l}</span>
+            <Link href={s.href} className={`panel block p-3.5 transition-colors hover:border-odaa-600 ${s.hot ? "!border-oro-gold bg-amber-50/50" : ""}`}>
+              <span className="block text-2xl font-extrabold tracking-tight text-odaa-900">{s.n}</span>
+              <span className="mt-0.5 block text-[0.8125rem] text-muted">{s.l}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+      <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <Bars title="Where alumni live" rows={countries} href={(k) => `/admin/directory?country=${encodeURIComponent(k)}`} />
         <Bars title="What they do" rows={fields} href={(k) => `/admin/directory?field=${encodeURIComponent(k)}`} />
         <Bars title="Classes" rows={classes} href={(k) => `/admin/directory?from=${k}&to=${k}`} />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section className="panel p-5">
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <section className="panel p-4">
           <div className="mb-3 flex items-center justify-between"><h3 className="font-bold text-odaa-900">Latest sign-ups</h3><Link href="/admin/members?status=all" className="text-sm font-bold text-odaa-800 underline underline-offset-4">All members</Link></div>
           {recent.length === 0 ? <p className="text-sm text-muted">No sign-ups yet.</p> : (
             <ul className="divide-y divide-line">
@@ -83,7 +83,7 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
             </ul>
           )}
         </section>
-        <section className="panel p-5">
+        <section className="panel p-4">
           <h3 className="mb-3 font-bold text-odaa-900">Quick actions</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Link href="/admin/news/new" className="btn btn-secondary">Write an article</Link>
@@ -99,7 +99,7 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
           </div>
         </section>
       </div>
-      <section className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-muted">
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm text-muted">
         <p className="max-w-xl">
           {sampleCount > 0
             ? `${sampleCount} sample items (alumni, events, articles, opportunities) are on the site as placeholders.`

@@ -8,7 +8,7 @@ export function SortTh({ base, sp, col, sort, dir, children, className = "" }: {
   const on = sort === col;
   const next = on && dir === "asc" ? "desc" : "asc";
   return (
-    <th scope="col" aria-sort={on ? (dir === "asc" ? "ascending" : "descending") : "none"} className={`px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted ${className}`}>
+    <th scope="col" aria-sort={on ? (dir === "asc" ? "ascending" : "descending") : "none"} className={`px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted ${className}`}>
       <Link href={link(base, sp, { sort: col, dir: next })} className={`inline-flex items-center gap-1 hover:text-odaa-600 ${on ? "text-odaa-800" : ""}`}>
         {children}
         <span aria-hidden className={on ? "" : "opacity-30"}>{on ? (dir === "asc" ? "↑" : "↓") : "↕"}</span>
@@ -22,9 +22,9 @@ export function Pagination({ base, sp, total, page, size }: { base: string; sp: 
   const from = total === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(total, page * size);
   const nums = [...new Set([1, 2, page - 1, page, page + 1, pages - 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-  const btn = "inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-2.5 text-sm font-bold";
+  const btn = "inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2.5 text-sm font-bold";
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]">
       <p className="text-muted" aria-live="polite">
         {total === 0 ? "No results" : <>Showing <b className="text-ink">{from}–{to}</b> of <b className="text-ink">{total}</b></>}
       </p>
@@ -62,7 +62,7 @@ export function FilterForm({ base, sp, keep = [], children, exportKind }: {
     Object.entries(sp).flatMap(([k, v]) => (one(v) && !["page", "msg", "e", "size"].includes(k) ? [[k, one(v)!]] : [])),
   )}`;
   return (
-    <form action={base} className="panel mb-5 p-4">
+    <form action={base} className="panel mb-3 p-3">
       {keep.map((k) => one(sp[k]) && <input key={k} type="hidden" name={k} value={one(sp[k])} />)}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {/* The search box is always visible; the rest folds away on phones */}

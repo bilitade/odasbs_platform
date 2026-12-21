@@ -19,7 +19,7 @@ export default async function EditNews({ params, searchParams }: PageProps<"/adm
     <>
       <Link href="/admin/news" className="mb-6 inline-block text-sm font-bold text-odaa-800 underline underline-offset-4">← Back to news</Link>
       <FormError show={!!e}>Please fill in every field.</FormError>
-      <form action={saveNews} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+      <form action={saveNews} className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5 sm:p-8">
         <input type="hidden" name="id" value={n?.id ?? 0} />
         <h2 className="t-h3 text-odaa-900 sm:col-span-2">{n ? "Edit article" : "New article"}</h2>
         <div className="sm:col-span-2">

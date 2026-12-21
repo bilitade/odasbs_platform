@@ -12,14 +12,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
       <section className="border-b border-line bg-odaa-50">
-        <div className="wrap pt-8">
-          <p className="t-eyebrow">Admin</p>
-          <h1 className="t-h2 mt-2 text-odaa-900">Alumni platform</h1>
-          <p className="mt-1 text-sm text-muted">Signed in as {v.email}</p>
+        <div className="wrap flex flex-wrap items-baseline justify-between gap-x-4 pt-4">
+          <h1 className="text-base font-extrabold tracking-tight text-odaa-900">Admin <span className="font-medium text-muted">· Alumni platform</span></h1>
+          <p className="max-w-full truncate text-xs text-muted">{v.email}</p>
         </div>
-        <div className="mt-4"><AdminTabs pending={pending} /></div>
+        <div className="mt-1"><AdminTabs pending={pending} /></div>
       </section>
-      <div className="wrap py-8 md:py-10">{children}</div>
+      <div className="wrap py-5 md:py-6">{children}</div>
     </>
   );
 }

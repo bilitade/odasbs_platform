@@ -34,10 +34,10 @@ export default async function Members({ searchParams }: PageProps<"/admin/member
       <ListHead title="Members" sub="Approve sign-ups and connect each account to its alumni record." />
       <Flash msg={sp.msg} />
 
-      <div role="tablist" className="mb-5 flex flex-wrap gap-2">
+      <div role="tablist" className="mb-3 flex flex-wrap gap-1.5">
         {tabs.map((t) => (
           <Link key={t} href={link(BASE, sp2, { status: t })} aria-current={t === status ? "page" : undefined}
-            className={`rounded-full border px-4 py-1.5 text-sm font-bold capitalize ${t === status ? "border-brand bg-brand text-white" : "border-line text-ink/75 hover:border-odaa-600"}`}>
+            className={`rounded-full border px-3 py-1 text-[0.8125rem] font-bold capitalize ${t === status ? "border-brand bg-brand text-white" : "border-line text-ink/75 hover:border-odaa-600"}`}>
             {t} · {counts[t] ?? 0}
           </Link>
         ))}
@@ -62,36 +62,36 @@ export default async function Members({ searchParams }: PageProps<"/admin/member
 
         {rows.length === 0 ? <Empty>Nobody matches these filters.</Empty> : (
           <div className="panel overflow-x-auto">
-            <table className="w-full min-w-[52rem] text-sm">
+            <table className="w-full min-w-[52rem] text-[0.8125rem]">
               <thead className="border-b border-line bg-odaa-50">
                 <tr>
-                  <th scope="col" className="w-10 px-4 py-3"><SelectAll name="ids" /></th>
+                  <th scope="col" className="w-9 px-3 py-2"><SelectAll name="ids" /></th>
                   <SortTh {...th} col="name">Person</SortTh>
                   <SortTh {...th} col="status">Status</SortTh>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted">Signed up with</th>
+                  <th scope="col" className="px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted">Signed up with</th>
                   <SortTh {...th} col="class">Class</SortTh>
                   <SortTh {...th} col="country">Country</SortTh>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted">Alumni record</th>
+                  <th scope="col" className="px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted">Alumni record</th>
                   <SortTh {...th} col="joined">Joined</SortTh>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {rows.map((r) => (
                   <tr key={r.id} className="hover:bg-odaa-50/60">
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2">
                       {r.role !== "admin" && <input type="checkbox" name="ids" value={r.id} aria-label={`Select ${r.name}`} className="h-4 w-4 accent-odaa-700" />}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2">
                       <Link href={`/admin/members/${r.id}`} className="font-bold text-odaa-900 hover:text-odaa-600">{r.name}</Link>
                       {r.role === "admin" && <span className="badge ml-2 !bg-oro-gold/25 !text-odaa-900">Admin</span>}
                       <span className="block break-all text-xs text-muted">{r.email}</span>
                     </td>
-                    <td className="px-4 py-3"><span className={`badge capitalize ${statusTone[r.status] ?? ""}`}>{r.status}</span></td>
-                    <td className="px-4 py-3 text-xs">{(r.providers ?? []).map((p) => (p === "credential" ? "Email" : "Google")).join(", ") || "-"}</td>
-                    <td className="px-4 py-3 tabular-nums">{r.batch ? `${r.batch}` : <span className="text-muted">-</span>}{r.school ? <span className="block text-xs text-muted">{r.school}</span> : null}</td>
-                    <td className="px-4 py-3">{r.country ?? <span className="text-muted">-</span>}</td>
-                    <td className="px-4 py-3">{r.linked_id ? <Link href={`/admin/directory/${r.linked_id}`} className="text-odaa-800 underline underline-offset-4">{r.linked_name}</Link> : <span className="text-muted">None</span>}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{r.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
+                    <td className="px-3 py-2"><span className={`badge capitalize ${statusTone[r.status] ?? ""}`}>{r.status}</span></td>
+                    <td className="px-3 py-2 text-xs">{(r.providers ?? []).map((p) => (p === "credential" ? "Email" : "Google")).join(", ") || "-"}</td>
+                    <td className="px-3 py-2 tabular-nums">{r.batch ? `${r.batch}` : <span className="text-muted">-</span>}{r.school ? <span className="block text-xs text-muted">{r.school}</span> : null}</td>
+                    <td className="px-3 py-2">{r.country ?? <span className="text-muted">-</span>}</td>
+                    <td className="px-3 py-2">{r.linked_id ? <Link href={`/admin/directory/${r.linked_id}`} className="text-odaa-800 underline underline-offset-4">{r.linked_name}</Link> : <span className="text-muted">None</span>}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{r.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
                   </tr>
                 ))}
               </tbody>
