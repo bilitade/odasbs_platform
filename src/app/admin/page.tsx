@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ConfirmForm } from "@/components/confirm-form";
 import { Flash } from "@/components/admin-ui";
-import { removeSampleContent } from "./actions";
+import { loadSamples, removeSampleContent } from "./actions";
 import { getPool } from "@/lib/pool";
 
 type Row = { k: string; n: number };
@@ -53,14 +53,6 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <Flash msg={msg} />
-      {sampleCount > 0 && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-oro-gold/60 bg-amber-50/60 p-4 text-sm">
-          <p className="max-w-xl"><b className="text-odaa-900">Sample content is still live.</b> {sampleCount} placeholder alumni, events, articles and opportunities are visible to visitors.</p>
-          <ConfirmForm action={removeSampleContent} message={`Remove all ${sampleCount} sample items (alumni, events, articles and opportunities)? Anything you added yourself, and every linked alumni record, is kept. This cannot be undone.`}>
-            <button className="btn btn-secondary !min-h-10 !border-oro-red/40 text-sm !text-oro-red">Remove all sample content</button>
-          </ConfirmForm>
-        </div>
-      )}
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s) => (
           <li key={s.l}>
@@ -107,6 +99,21 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
           </div>
         </section>
       </div>
+      <section className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-muted">
+        <p className="max-w-xl">
+          {sampleCount > 0
+            ? `${sampleCount} sample items (alumni, events, articles, opportunities) are on the site as placeholders.`
+            : "No sample content on the site right now."}
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <form action={loadSamples}><button className="font-bold text-odaa-800 underline underline-offset-4">Load sample content</button></form>
+          {sampleCount > 0 && (
+            <ConfirmForm action={removeSampleContent} message={`Remove all ${sampleCount} sample items? Anything you added yourself and every linked alumni record is kept. This cannot be undone.`}>
+              <button className="font-bold text-oro-red underline underline-offset-4">Remove sample content</button>
+            </ConfirmForm>
+          )}
+        </div>
+      </section>
     </>
   );
 }

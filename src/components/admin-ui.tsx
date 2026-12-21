@@ -3,7 +3,7 @@ import Link from "next/link";
 const MESSAGES: Record<string, [tone: "ok" | "err", text: string]> = {
   saved: ["ok", "Saved."], deleted: ["ok", "Deleted."], approved: ["ok", "Member approved."], rejected: ["ok", "Application declined."],
   reopened: ["ok", "Moved back to pending."], linked: ["ok", "Profile link updated."], promoted: ["ok", "Now an administrator."],
-  demoted: ["ok", "Administrator rights removed."], samples: ["ok", "Sample content removed."],
+  demoted: ["ok", "Administrator rights removed."], samples: ["ok", "Sample content removed."], loaded: ["ok", "Sample students, events, news and opportunities loaded."],
   "no-application": ["err", "That person has not submitted their details yet, so a profile cannot be created. Link an existing record instead."],
   taken: ["err", "That alumni record already belongs to another account."], "bad-link": ["err", "Choose a record to link."],
   self: ["err", "You cannot do that to your own account."],
