@@ -16,7 +16,16 @@ Create an account at /sign-up, then promote it:
 3. An admin approves them at /admin/members and links them to an alumni record (or creates one).
 4. The member edits their own profile and decides whether they appear in the directory and map.
 
-Admins also manage the directory, news, events and careers from /admin.
+Admins also manage the directory, news, events and opportunities from /admin.
+
+### Local test logins (Docker database only, never use in production)
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@example.com | admin-pass-2026 |
+| Member (approved) | member@example.com | set at sign-up; use /sign-up to create more |
+
+These exist only in the local Docker database. The live site has no accounts yet: the first admin signs in with Google using an address listed in `ADMIN_EMAILS`.
 
 ## Production
 Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_EMAILS` and (for Google) `GOOGLE_CLIENT_ID/SECRET`. See `.env.example`.
