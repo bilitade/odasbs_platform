@@ -1,5 +1,5 @@
 // Placeholder mark (Odaa tree). Replace with the official ODA logo when available.
-export function OdaaMark({ size = 32 }: { size?: number }) {
+export function OdaaMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden>
       <rect width="48" height="48" rx="9" fill="#0b4530" />
@@ -13,7 +13,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <OdaaMark />
-      <span className={`text-[1.0625rem] font-extrabold tracking-tight ${light ? "text-white" : "text-odaa-900"}`}>
+      <span className={`text-[0.95rem] font-extrabold tracking-tight ${light ? "text-white" : "text-odaa-900"}`}>
         ODASBS <span className={`font-medium ${light ? "text-white/60" : "text-muted"}`}>Alumni</span>
       </span>
     </span>

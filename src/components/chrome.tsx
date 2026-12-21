@@ -7,7 +7,7 @@ export { Nav } from "./nav";
 export function Footer({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <footer className="mt-auto bg-deep text-white">
-      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="wrap grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Brand light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">
@@ -44,7 +44,7 @@ export function Footer({ signedIn = false }: { signedIn?: boolean }) {
 export function PageHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub: string }) {
   return (
     <section className="border-b border-line bg-odaa-50">
-      <div className="wrap py-12 md:py-16">
+      <div className="wrap py-8 md:py-10">
         {eyebrow && <p className="t-eyebrow mb-4">{eyebrow}</p>}
         <h1 className="t-h1 text-odaa-900">{title}</h1>
         <p className="t-lead mt-4 max-w-2xl">{sub}</p>

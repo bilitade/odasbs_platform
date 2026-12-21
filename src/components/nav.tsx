@@ -28,18 +28,18 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="wrap flex h-16 items-center justify-between">
+      <div className="wrap flex h-14 items-center justify-between">
         <Link href="/" aria-label="ODASBS Alumni home">
           <Brand />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
-              className={`relative py-5 text-sm font-semibold transition-colors hover:text-odaa-600 ${
+              className={`relative py-4 text-[0.8125rem] font-semibold transition-colors hover:text-odaa-600 ${
                 isActive(l.href) ? "text-odaa-800 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-oro-gold" : "text-ink/75"
               }`}
             >
@@ -52,24 +52,24 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
           <ThemeToggle />
           {viewer ? (
             <>
-              {viewer.admin && <Link href="/admin" className="hidden px-2 text-sm font-semibold text-ink/75 hover:text-odaa-600 sm:block">Admin</Link>}
-              <Link href="/account" className="btn btn-secondary !min-h-10 !px-4 text-sm max-sm:hidden">My account</Link>
+              {viewer.admin && <Link href="/admin" className="hidden px-2 text-[0.8125rem] font-semibold text-ink/75 hover:text-odaa-600 sm:block">Admin</Link>}
+              <Link href="/account" className="btn btn-secondary !min-h-9 !px-3.5 text-[0.8125rem] max-sm:hidden">My account</Link>
             </>
           ) : (
             <>
-              <Link href="/sign-in" className="hidden px-2 text-sm font-semibold text-ink/75 hover:text-odaa-600 sm:block">Sign in</Link>
-              <Link href="/sign-up" className="btn btn-primary !min-h-10 !px-4 text-sm max-sm:hidden">Join the network</Link>
+              <Link href="/sign-in" className="hidden px-2 text-[0.8125rem] font-semibold text-ink/75 hover:text-odaa-600 sm:block">Sign in</Link>
+              <Link href="/sign-up" className="btn btn-primary !min-h-9 !px-3.5 text-[0.8125rem] max-sm:hidden">Join the network</Link>
             </>
           )}
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {open ? <path d="M4 4l12 12M16 4L4 16" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
             </svg>
           </button>
@@ -77,26 +77,26 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-surface lg:hidden">
+        <div id="mobile-menu" className="absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-surface lg:hidden">
           <nav aria-label="Mobile" className="wrap flex flex-col py-4">
             {navLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`border-b border-line py-4 text-xl font-bold ${isActive(l.href) ? "text-odaa-600" : "text-odaa-900"}`}
+                className={`border-b border-line py-3 text-lg font-bold ${isActive(l.href) ? "text-odaa-600" : "text-odaa-900"}`}
               >
                 {l.label}
               </Link>
             ))}
             {viewer ? (
               <>
-                {viewer.admin && <Link href="/admin" className="border-b border-line py-4 text-xl font-bold text-odaa-900">Admin</Link>}
+                {viewer.admin && <Link href="/admin" className="border-b border-line py-3 text-lg font-bold text-odaa-900">Admin</Link>}
                 <Link href="/account" className="btn btn-primary mt-6">My account</Link>
               </>
             ) : (
               <>
-                <Link href="/sign-in" className="border-b border-line py-4 text-xl font-bold text-odaa-900">Sign in</Link>
+                <Link href="/sign-in" className="border-b border-line py-3 text-lg font-bold text-odaa-900">Sign in</Link>
                 <Link href="/sign-up" className="btn btn-primary mt-6">Join the network</Link>
               </>
             )}

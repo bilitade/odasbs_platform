@@ -26,7 +26,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Light theme" : "Dark theme"}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line text-ink/80 transition-colors hover:border-odaa-600 hover:text-odaa-600"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink/80 transition-colors hover:border-odaa-600 hover:text-odaa-600"
     >
       {/* Both icons render so server and client markup match; CSS shows the right one. */}
       <svg className="theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
