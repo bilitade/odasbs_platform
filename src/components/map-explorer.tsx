@@ -186,7 +186,7 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
         </div>
 
         {/* Map */}
-        <div className="relative overflow-hidden rounded-[10px] bg-odaa-900">
+        <div className="relative overflow-hidden rounded-[10px] border border-line bg-white">
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
@@ -202,15 +202,11 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
             className={`block h-auto w-full touch-none select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
           >
             <defs>
-              <radialGradient id="ocean" cx="50%" cy="45%" r="75%">
-                <stop offset="0%" stopColor="#0f4a34" />
-                <stop offset="100%" stopColor="#06231a" />
-              </radialGradient>
               <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
                 <feGaussianBlur stdDeviation="3" />
               </filter>
             </defs>
-            <rect width={W} height={H} fill="url(#ocean)" />
+            <rect width={W} height={H} fill="#ffffff" />
             <g
               style={{
                 transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`,
@@ -218,9 +214,9 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
                 transition: dragging ? "none" : "transform .5s cubic-bezier(.2,.7,.2,1)",
               }}
             >
-              <path d={spherePath} fill="#0a3626" />
+              <path d={spherePath} fill="#ffffff" />
               {landPaths.map((d, i) => (
-                <path key={i} d={d} fill="#17543d" stroke="#0a3626" strokeWidth={0.5 / view.k} vectorEffect="non-scaling-stroke" />
+                <path key={i} d={d} fill="#e6eee9" stroke="#ffffff" strokeWidth={0.5 / view.k} vectorEffect="non-scaling-stroke" />
               ))}
 
               {arcs && arcPaths.map((a) => (
@@ -228,8 +224,8 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
                   key={a.city}
                   d={a.d}
                   fill="none"
-                  stroke="#d9a21f"
-                  strokeOpacity={selected && selected !== a.city ? 0.12 : 0.55}
+                  stroke="#15734a"
+                  strokeOpacity={selected && selected !== a.city ? 0.08 : 0.35}
                   strokeWidth={1.1}
                   strokeDasharray="3 5"
                   vectorEffect="non-scaling-stroke"
@@ -254,16 +250,16 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
                     onClick={() => (isSel ? setSelected(null) : focusCity(c.city))}
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); isSel ? setSelected(null) : focusCity(c.city); } }}
                   >
-                    <circle r={r * 2.4} fill={isHome ? "#c0342c" : "#d9a21f"} opacity={isSel ? 0.5 : 0.28} filter="url(#glow)" />
+                    <circle r={r * 2.2} fill={isHome ? "#c0342c" : "#15734a"} opacity={isSel ? 0.22 : 0.12} />
                     {isHome && <circle r={r} fill="none" stroke="#e5524a" strokeWidth={1.5} className="map-pulse" />}
-                    <circle r={r} fill={isHome ? "#c0342c" : "#e8b33a"} stroke={isSel ? "#fff" : "#06231a"} strokeWidth={(isSel ? 2.5 : 1.5) * inv} />
+                    <circle r={r} fill={isHome ? "#c0342c" : "#0f5a3a"} stroke={isSel ? "#d9a21f" : "#ffffff"} strokeWidth={(isSel ? 3 : 1.5) * inv} />
                     {(c.people.length > 1 || r > 7) && (
-                      <text textAnchor="middle" dy="0.35em" fontSize={Math.max(r * 0.95, 6)} fontWeight={800} fill={isHome ? "#fff" : "#06231a"} className="pointer-events-none">
+                      <text textAnchor="middle" dy="0.35em" fontSize={Math.max(r * 0.95, 6)} fontWeight={800} fill="#ffffff" className="pointer-events-none">
                         {c.people.length}
                       </text>
                     )}
                     {(view.k > 2.4 || isSel) && (
-                      <text y={-r - 5 * inv} textAnchor="middle" fontSize={11 * inv} fontWeight={700} fill="#fff" stroke="#06231a" strokeWidth={3 * inv} paintOrder="stroke" className="pointer-events-none">
+                      <text y={-r - 5 * inv} textAnchor="middle" fontSize={11 * inv} fontWeight={700} fill="#0d1f17" stroke="#ffffff" strokeWidth={3 * inv} paintOrder="stroke" className="pointer-events-none">
                         {c.city}
                       </text>
                     )}
@@ -274,23 +270,23 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
           </svg>
 
           {/* Zoom controls */}
-          <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-white/15 bg-odaa-900/80 backdrop-blur">
-            <button type="button" aria-label="Zoom in" onClick={() => zoomAt(1.6)} className="h-10 w-10 text-lg font-bold text-white hover:bg-white/10">+</button>
-            <button type="button" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.6)} className="h-10 w-10 border-y border-white/15 text-lg font-bold text-white hover:bg-white/10">−</button>
-            <button type="button" aria-label="Reset view" onClick={reset} className="h-10 w-10 text-xs font-bold text-white hover:bg-white/10">⌂</button>
+          <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-line bg-white/90 backdrop-blur">
+            <button type="button" aria-label="Zoom in" onClick={() => zoomAt(1.6)} className="h-10 w-10 text-lg font-bold text-odaa-900 hover:bg-odaa-50">+</button>
+            <button type="button" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.6)} className="h-10 w-10 border-y border-line text-lg font-bold text-odaa-900 hover:bg-odaa-50">−</button>
+            <button type="button" aria-label="Reset view" onClick={reset} className="h-10 w-10 text-xs font-bold text-odaa-900 hover:bg-odaa-50">⌂</button>
           </div>
 
           {/* Legend + toggle */}
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2 text-xs text-white/80">
-            <span className="rounded-md bg-odaa-900/80 px-3 py-2 backdrop-blur">
-              <b className="text-white">{filtered.length}</b> alumni · <b className="text-white">{cities.length}</b> cities · <b className="text-white">{countries}</b> countries
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2 text-xs text-muted">
+            <span className="rounded-md border border-line bg-white/90 px-3 py-2 backdrop-blur">
+              <b className="text-ink">{filtered.length}</b> alumni · <b className="text-ink">{cities.length}</b> cities · <b className="text-ink">{countries}</b> countries
             </span>
-            <button type="button" onClick={() => setArcs((v) => !v)} aria-pressed={arcs} className="pointer-events-auto rounded-md bg-odaa-900/80 px-3 py-2 font-semibold backdrop-blur hover:text-white">
+            <button type="button" onClick={() => setArcs((v) => !v)} aria-pressed={arcs} className="pointer-events-auto rounded-md border border-line bg-white/90 px-3 py-2 font-semibold backdrop-blur hover:text-odaa-800">
               Connections {arcs ? "on" : "off"}
             </button>
           </div>
           {filtered.length === 0 && (
-            <div className="absolute inset-0 flex items-center justify-center bg-odaa-900/70 text-white">
+            <div className="absolute inset-0 flex items-center justify-center bg-white/80 text-ink">
               <p className="font-bold">No alumni match your search</p>
             </div>
           )}

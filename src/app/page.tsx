@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAlumni, getEvents, getNews } from "@/lib/db";
-import { MapTeaser } from "@/components/map-teaser";
+import { NetworkMap } from "@/components/network-map";
 
 export const dynamic = "force-dynamic";
 
@@ -37,21 +37,20 @@ export default async function Home() {
         </p>
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
           <Link href="/join" className="btn btn-primary">Join the network</Link>
-          <Link href="/map" className="link-u self-start sm:self-auto">Explore the alumni map</Link>
+          <Link href="/directory" className="link-u self-start sm:self-auto">Browse the directory</Link>
         </div>
       </section>
 
       {/* Map */}
-      <section className="bg-odaa-50">
+      <section className="border-t border-line">
         <div className="wrap section">
           <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
             <h2 className="t-h2 max-w-xl text-odaa-900">From Adama and Bishoftu to every continent.</h2>
-            <p className="text-sm text-muted">{alumni.length} alumni on the map · {countries} countries</p>
+            <p className="text-sm text-muted">{alumni.length} alumni · {cities.length} cities · {countries} countries</p>
           </div>
           <div className="mt-10">
-            <MapTeaser cities={cities} />
+            <NetworkMap cities={cities} />
           </div>
-          <p className="mt-3 text-xs text-muted">Only alumni who have opted in are shown.</p>
         </div>
       </section>
 
