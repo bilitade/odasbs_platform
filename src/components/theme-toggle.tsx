@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LuMoonStar, LuSun } from "react-icons/lu";
 
 type Theme = "light" | "dark";
 
@@ -26,16 +27,11 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Light theme" : "Dark theme"}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink/80 transition-colors hover:border-odaa-600 hover:text-odaa-600"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink/75 transition-all hover:border-odaa-600 hover:bg-odaa-50 hover:text-odaa-700 active:scale-95"
     >
       {/* Both icons render so server and client markup match; CSS shows the right one. */}
-      <svg className="theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-      </svg>
-      <svg className="theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-      </svg>
+      <LuMoonStar className="theme-moon" size={18} aria-hidden />
+      <LuSun className="theme-sun" size={18} aria-hidden />
     </button>
   );
 }
