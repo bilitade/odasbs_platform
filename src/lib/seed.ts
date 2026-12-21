@@ -3,11 +3,13 @@ export type Alumnus = {
   id: number; name: string; batch: number; school: "Adama" | "Bishoftu";
   profession: string; employer: string; city: string; country: string;
   field: string; mentor: boolean; bio: string;
+  consent: boolean; // alumnus agreed to be visible in the directory and on the map
 };
+export type News = { id: number; slug: string; title: string; date: string; category: string; excerpt: string; body: string };
 export type Event = { id: number; title: string; date: string; location: string; kind: string; blurb: string };
 export type Job = { id: number; title: string; company: string; location: string; type: string; posted_by: string };
 
-export const alumni: Omit<Alumnus, "id">[] = [
+export const alumni: (Omit<Alumnus, "id" | "consent"> & { consent?: boolean })[] = [
   { name: "Hawi Tolesa", batch: 2008, school: "Adama", profession: "Cardiologist", employer: "Mayo Clinic", city: "Rochester", country: "United States", field: "Medicine", mentor: true, bio: "Medical doctor and research fellow. Happy to guide students toward medicine." },
   { name: "Kenna Gemechu", batch: 2012, school: "Bishoftu", profession: "Software Engineer", employer: "Google", city: "London", country: "United Kingdom", field: "Technology", mentor: true, bio: "Distributed systems engineer. Loves helping with CS applications." },
   { name: "Dinsa Bekele", batch: 2010, school: "Adama", profession: "Civil Engineer", employer: "Ethiopian Roads Authority", city: "Addis Ababa", country: "Ethiopia", field: "Engineering", mentor: true, bio: "Highway and bridge projects across Oromia." },
@@ -62,6 +64,38 @@ const more: Row[] = [
 ];
 for (const [name, batch, school, profession, employer, city, country, field, mentor] of more)
   alumni.push({ name, batch, school, profession, employer, city, country, field, mentor, bio: `${profession} at ${employer}. Class of ${batch}.` });
+
+// A few alumni have not opted in: they exist in the records but never appear publicly.
+const notVisible = new Set(["Roobaa Kebede", "Sifan Jarso", "Mulu Fayisa", "Hundee Sori"]);
+for (const a of alumni) a.consent = !notVisible.has(a.name);
+
+export const news: Omit<News, "id">[] = [
+  {
+    slug: "alumni-network-launches", title: "The ODASBS alumni network is live", date: "2026-12-15", category: "Announcement",
+    excerpt: "A home for 1,500 graduates of ODA Special Boarding School, from Adama to Toronto.",
+    body: "After months of planning, the ODASBS alumni network is open. Graduates of Grades 9 to 12 can now register, choose whether to appear in the directory and on the world map, and connect with classmates across the globe.\n\nThe network is run by volunteers from the alumni committee together with the Oromia Development Association. Every profile is verified, and nobody appears on the map without opting in.",
+  },
+  {
+    slug: "global-reunion-2027", title: "Global reunion set for February 2027", date: "2026-12-10", category: "Events",
+    excerpt: "Alumni from every batch will gather in Adama, with a live stream for those abroad.",
+    body: "The first Global Alumni Reunion takes place on 20 February 2027 in Adama. The programme includes a dinner, a tour of the campus and conversations with current students.\n\nDiaspora alumni can join online. Registration opens on the events page.",
+  },
+  {
+    slug: "back-to-school-volunteers", title: "Volunteers needed for Back to School Day", date: "2026-12-04", category: "Volunteering",
+    excerpt: "Spend a day with Grade 11 and 12 students and help them plan their university applications.",
+    body: "Current students told us what they want most: honest advice from people who recently sat in the same classrooms. Back to School Day pairs alumni with small groups of students for application workshops and career conversations.\n\nYou can volunteer in person at the Bishoftu campus or by video call from anywhere.",
+  },
+  {
+    slug: "alumni-spotlight-medicine", title: "Spotlight: ODASBS graduates in medicine", date: "2026-11-27", category: "Spotlight",
+    excerpt: "From Addis Ababa to Rochester, six alumni share how boarding school shaped their path.",
+    body: "Discipline, study groups and teachers who pushed hard: the same themes came up in every conversation. Our alumni in medicine now work across four countries and many are open to mentoring students who want to follow the same path.\n\nFind them in the directory by filtering for the Medicine field and the mentor option.",
+  },
+  {
+    slug: "class-reps-wanted", title: "Class representatives wanted", date: "2026-11-18", category: "Community",
+    excerpt: "Each graduating year needs a class rep to keep classmates connected.",
+    body: "Class representatives help classmates find each other, share news and organise local meetups. It takes about an hour a month. If you would like to represent your year, register and tick the volunteer option.",
+  },
+];
 
 export const events: Omit<Event, "id">[] = [
   { title: "Global Alumni Reunion", date: "2027-02-20", location: "Adama + Online", kind: "Reunion", blurb: "Our founding gathering: dinner, awards for outstanding graduates and a live stream for diaspora." },

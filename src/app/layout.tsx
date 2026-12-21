@@ -7,7 +7,7 @@ const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], displa
 
 export const metadata: Metadata = {
   title: { default: "ODASBS Alumni", template: "%s · ODASBS Alumni" },
-  description: "The alumni network of ODA Special Boarding School (ODASBS). Reconnect, mentor, find opportunities and give back.",
+  description: "The alumni network of ODA Special Boarding School (ODASBS). Reconnect with classmates, volunteer, and stay in the loop.",
   openGraph: { title: "ODASBS Alumni", description: "Once ODASBS, always ODASBS.", type: "website" },
 };
 

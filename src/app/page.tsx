@@ -1,27 +1,30 @@
 import Link from "next/link";
-import { getAlumni, getEvents } from "@/lib/db";
-import { WorldMap } from "@/components/world-map";
+import { getAlumni, getEvents, getNews } from "@/lib/db";
+import { MapTeaser } from "@/components/map-teaser";
 
 export const dynamic = "force-dynamic";
 
 const reasons = [
   ["Reconnect", "Find the people you shared four years of dorm life, exams and football with, wherever they are now."],
-  ["Mentor", "Guide a Grade 12 student through university applications. Someone once did it for you."],
-  ["Open doors", "Share roles and scholarships, and ask for introductions. A network works when it is used."],
-  ["Give back", "Fund the scholarships, labs and libraries the next batch will depend on."],
+  ["Volunteer", "Mentor a Grade 12 student or speak on Back to School Day. Someone once did it for you."],
+  ["Open doors", "Share roles and ask for introductions. A network works when it is used."],
+  ["Stay in the loop", "Reunions, news and stories from the school and from classmates."],
 ];
 
 const steps = [
   ["Register", "Tell us your name, class and where you are today."],
-  ["Get verified", "The alumni committee confirms your graduation."],
-  ["Connect", "Appear in the directory, mentor, and join events."],
+  ["Choose your visibility", "Opt in to the directory and the map. Stay private if you prefer."],
+  ["Connect", "Meet classmates, volunteer and join events."],
 ];
 
-const fmt = (d: string | Date) => new Date(d).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" });
+const day = (d: string | Date) => new Date(d).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export default async function Home() {
-  const [alumni, events] = await Promise.all([getAlumni(), getEvents()]);
+  const [alumni, events, news] = await Promise.all([getAlumni(), getEvents(), getNews()]);
   const countries = new Set(alumni.map((a) => a.country)).size;
+  const tally = new Map<string, number>();
+  for (const a of alumni) tally.set(a.city, (tally.get(a.city) ?? 0) + 1);
+  const cities = [...tally].map(([city, n]) => ({ city, n }));
 
   return (
     <>
@@ -34,7 +37,7 @@ export default async function Home() {
         </p>
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
           <Link href="/join" className="btn btn-primary">Join the network</Link>
-          <Link href="/directory" className="link-u self-start sm:self-auto">Browse the directory</Link>
+          <Link href="/map" className="link-u self-start sm:self-auto">Explore the alumni map</Link>
         </div>
       </section>
 
@@ -43,11 +46,12 @@ export default async function Home() {
         <div className="wrap section">
           <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
             <h2 className="t-h2 max-w-xl text-odaa-900">From Adama and Bishoftu to every continent.</h2>
-            <p className="text-sm text-muted">{alumni.length} members across {countries} countries</p>
+            <p className="text-sm text-muted">{alumni.length} alumni on the map · {countries} countries</p>
           </div>
-          <div className="-mx-2 mt-10 sm:mx-0">
-            <WorldMap alumni={alumni} />
+          <div className="mt-10">
+            <MapTeaser cities={cities} />
           </div>
+          <p className="mt-3 text-xs text-muted">Only alumni who have opted in are shown.</p>
         </div>
       </section>
 
@@ -61,7 +65,7 @@ export default async function Home() {
           </div>
           <ol className="divide-y divide-line border-y border-line">
             {reasons.map(([t, d], i) => (
-              <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1 py-6 sm:grid-cols-[3rem_9rem_1fr]">
+              <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1 py-6 sm:grid-cols-[3rem_10rem_1fr]">
                 <span className="pt-1 text-sm font-bold text-oro-red">0{i + 1}</span>
                 <h3 className="t-h3 text-odaa-900">{t}</h3>
                 <p className="col-start-2 text-muted sm:col-start-3">{d}</p>
@@ -71,26 +75,46 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Events */}
+      {/* News + events */}
       <section className="border-t border-line">
-        <div className="wrap section">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="t-h2 text-odaa-900">Coming up</h2>
-            <Link href="/events" className="link-u text-sm">All events</Link>
+        <div className="wrap section grid gap-14 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="t-h2 text-odaa-900">Latest news</h2>
+              <Link href="/news" className="link-u text-sm">All news</Link>
+            </div>
+            <ul className="mt-8 divide-y divide-line border-y border-line">
+              {news.slice(0, 3).map((n) => (
+                <li key={n.id}>
+                  <Link href={`/news/${n.slug}`} className="group block py-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-oro-red">{n.category} · {day(n.date)}</p>
+                    <p className="mt-1.5 font-bold text-odaa-900 group-hover:text-odaa-600">{n.title}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-8 divide-y divide-line border-y border-line">
-            {events.slice(0, 3).map((e) => (
-              <li key={e.id} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 py-5 sm:grid-cols-[6rem_1fr_auto]">
-                <span className="text-sm font-bold text-oro-red">{fmt(e.date)}</span>
-                <span className="font-bold text-odaa-900">{e.title}</span>
-                <span className="col-start-2 text-sm text-muted sm:col-start-3">{e.location}</span>
-              </li>
-            ))}
-          </ul>
+          <div>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="t-h2 text-odaa-900">Coming up</h2>
+              <Link href="/events" className="link-u text-sm">All events</Link>
+            </div>
+            <ul className="mt-8 divide-y divide-line border-y border-line">
+              {events.slice(0, 3).map((e) => (
+                <li key={e.id} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 py-5">
+                  <span className="text-sm font-bold text-oro-red">{day(e.date)}</span>
+                  <span>
+                    <span className="block font-bold text-odaa-900">{e.title}</span>
+                    <span className="block text-sm text-muted">{e.location}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      {/* How to join + CTA */}
+      {/* CTA */}
       <section className="bg-odaa-900 text-white">
         <div className="wrap section">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">

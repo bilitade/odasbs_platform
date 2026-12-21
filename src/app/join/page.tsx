@@ -12,16 +12,17 @@ async function register(fd: FormData) {
   if (!s("name") || !/^\S+@\S+\.\S+$/.test(email)) redirect("/join?status=invalid");
   const r = await addMember({
     name: s("name"), email, batch: Number(s("batch")) || 0, school: s("school"),
-    profession: s("profession"), city: s("city"), country: s("country"), mentor: fd.get("mentor") === "on",
+    profession: s("profession"), city: s("city"), country: s("country"),
+    mentor: fd.get("mentor") === "on", consent: fd.get("consent") === "on",
   });
   redirect(r.ok ? "/join?status=ok" : "/join?status=error");
 }
 
 const perks = [
-  "Appear in the alumni directory and map",
-  "Mentor students or find a mentor",
-  "Get alumni jobs and scholarship alerts",
-  "Invitations to reunions and meetups",
+  "Find classmates in the directory",
+  "Appear on the world map, only if you choose to",
+  "Volunteer: mentor, tutor, speak or lead a city chapter",
+  "News, reunions and meetups",
 ];
 
 export default async function Join({ searchParams }: PageProps<"/join">) {
@@ -44,6 +45,7 @@ export default async function Join({ searchParams }: PageProps<"/join">) {
               </li>
             ))}
           </ul>
+          <p className="mt-8 text-sm text-muted">Your email is never shown publicly.</p>
         </div>
 
         {done ? (
@@ -86,9 +88,22 @@ export default async function Join({ searchParams }: PageProps<"/join">) {
               <label className="label" htmlFor="country">Country</label>
               <input id="country" name="country" autoComplete="country-name" className="field" />
             </div>
-            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
-              <input type="checkbox" name="mentor" className="h-5 w-5 accent-odaa-700" /> I can mentor current students
-            </label>
+
+            <fieldset className="space-y-2 rounded-md bg-odaa-50 p-4 sm:col-span-2">
+              <legend className="sr-only">Visibility and volunteering</legend>
+              <label className="flex gap-3 text-sm">
+                <input type="checkbox" name="consent" className="mt-0.5 h-5 w-5 shrink-0 accent-odaa-700" />
+                <span>
+                  <b>Show me in the directory and on the alumni map.</b>
+                  <span className="block text-muted">Your name, profession, employer, city and class year become visible to other members. Your email stays private. You can withdraw at any time.</span>
+                </span>
+              </label>
+              <label className="flex gap-3 pt-2 text-sm">
+                <input type="checkbox" name="mentor" className="mt-0.5 h-5 w-5 shrink-0 accent-odaa-700" />
+                <span><b>I would like to volunteer as a mentor.</b></span>
+              </label>
+            </fieldset>
+
             <button className="btn btn-primary sm:col-span-2">Register</button>
           </form>
         )}

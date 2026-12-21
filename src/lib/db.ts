@@ -1,6 +1,7 @@
 import { sql } from "./sql";
 import { alumni as seedAlumni, events as seedEvents, jobs as seedJobs } from "./seed";
-import type { Alumnus, Event, Job } from "./seed";
+import { news as seedNews } from "./seed";
+import type { Alumnus, Event, Job, News } from "./seed";
 
 // Without DATABASE_URL the app falls back to the sample data so `next build` and quick previews work.
 export function hasDb() {
@@ -25,8 +26,9 @@ export async function getAlumni(f: Filters = {}): Promise<Alumnus[]> {
   let rows: Alumnus[];
   if (!hasDb()) {
     const q = f.q?.toLowerCase();
-    rows = withIds<Alumnus>(seedAlumni).filter(
+    rows = withIds<Alumnus>(seedAlumni as unknown as Omit<Alumnus, "id">[]).filter(
       (a) =>
+        a.consent !== false &&
         (!q || [a.name, a.profession, a.employer, a.city].some((s) => s.toLowerCase().includes(q))) &&
         (!f.country || a.country === f.country) &&
         (!f.field || a.field === f.field) &&
@@ -39,7 +41,8 @@ export async function getAlumni(f: Filters = {}): Promise<Alumnus[]> {
     const q = f.q ? `%${f.q}%` : null;
     rows = (await sql`
       SELECT * FROM alumni
-      WHERE (${q}::text IS NULL OR name ILIKE ${q} OR profession ILIKE ${q} OR employer ILIKE ${q} OR city ILIKE ${q})
+      WHERE consent = true
+        AND (${q}::text IS NULL OR name ILIKE ${q} OR profession ILIKE ${q} OR employer ILIKE ${q} OR city ILIKE ${q})
         AND (${f.country ?? null}::text IS NULL OR country = ${f.country ?? null})
         AND (${f.field ?? null}::text IS NULL OR field = ${f.field ?? null})
         AND (${f.school ?? null}::text IS NULL OR school = ${f.school ?? null})
@@ -54,8 +57,8 @@ export async function getAlumni(f: Filters = {}): Promise<Alumnus[]> {
 }
 
 export async function getAlumnus(id: number): Promise<Alumnus | null> {
-  if (!hasDb()) return withIds<Alumnus>(seedAlumni).find((a) => a.id === id) ?? null;
-  const rows = (await sql`SELECT * FROM alumni WHERE id = ${id}`) as Alumnus[];
+  if (!hasDb()) return withIds<Alumnus>(seedAlumni as unknown as Omit<Alumnus, "id">[]).find((a) => a.id === id && a.consent !== false) ?? null;
+  const rows = (await sql`SELECT * FROM alumni WHERE id = ${id} AND consent = true`) as Alumnus[];
   return rows[0] ?? null;
 }
 
@@ -83,14 +86,25 @@ export async function getJobs(): Promise<Job[]> {
   return (await sql`SELECT * FROM jobs ORDER BY id DESC`) as Job[];
 }
 
+export async function getNews(): Promise<News[]> {
+  if (!hasDb()) return withIds<News>(seedNews).sort((a, b) => b.date.localeCompare(a.date));
+  return (await sql`SELECT * FROM news ORDER BY date DESC`) as News[];
+}
+
+export async function getNewsItem(slug: string): Promise<News | null> {
+  if (!hasDb()) return withIds<News>(seedNews).find((n) => n.slug === slug) ?? null;
+  const rows = (await sql`SELECT * FROM news WHERE slug = ${slug}`) as News[];
+  return rows[0] ?? null;
+}
+
 export async function addMember(m: {
   name: string; email: string; batch: number; school: string;
-  profession: string; city: string; country: string; mentor: boolean;
+  profession: string; city: string; country: string; mentor: boolean; consent: boolean;
 }) {
   if (!hasDb()) return { ok: false as const, reason: "no-db" };
   await sql`
-    INSERT INTO members (name, email, batch, school, profession, city, country, mentor)
-    VALUES (${m.name}, ${m.email}, ${m.batch}, ${m.school}, ${m.profession}, ${m.city}, ${m.country}, ${m.mentor})
+    INSERT INTO members (name, email, batch, school, profession, city, country, mentor, consent)
+    VALUES (${m.name}, ${m.email}, ${m.batch}, ${m.school}, ${m.profession}, ${m.city}, ${m.country}, ${m.mentor}, ${m.consent})
     ON CONFLICT (email) DO NOTHING`;
   return { ok: true as const };
 }
