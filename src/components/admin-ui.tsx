@@ -3,14 +3,16 @@ import Link from "next/link";
 const MESSAGES: Record<string, [tone: "ok" | "err", text: string]> = {
   saved: ["ok", "Saved."], deleted: ["ok", "Deleted."], approved: ["ok", "Member approved."], rejected: ["ok", "Application declined."],
   reopened: ["ok", "Moved back to pending."], linked: ["ok", "Profile link updated."], promoted: ["ok", "Now an administrator."],
-  demoted: ["ok", "Administrator rights removed."], samples: ["ok", "Sample records removed."],
+  demoted: ["ok", "Administrator rights removed."],
   "no-application": ["err", "That person has not submitted their details yet, so a profile cannot be created. Link an existing record instead."],
   taken: ["err", "That alumni record already belongs to another account."], "bad-link": ["err", "Choose a record to link."],
   self: ["err", "You cannot do that to your own account."],
 };
 
 export function Flash({ msg }: { msg?: string | string[] }) {
-  const m = typeof msg === "string" ? MESSAGES[msg] : undefined;
+  const raw = typeof msg === "string" ? msg : undefined;
+  const bulk = raw?.startsWith("bulk:") ? Number(raw.slice(5)) : null;
+  const m = bulk !== null ? (["ok", `Updated ${bulk} ${bulk === 1 ? "record" : "records"}.`] as ["ok", string]) : raw ? MESSAGES[raw] : undefined;
   if (!m) return null;
   return (
     <p role={m[0] === "err" ? "alert" : "status"} className={`mb-6 rounded-md p-3 text-sm font-semibold ${m[0] === "err" ? "bg-red-50 text-oro-red" : "bg-odaa-50 text-odaa-800"}`}>

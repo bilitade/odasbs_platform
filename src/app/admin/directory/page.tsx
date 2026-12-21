@@ -1,60 +1,104 @@
 import Link from "next/link";
-import { ConfirmForm } from "@/components/confirm-form";
 import { Empty, Flash, ListHead } from "@/components/admin-ui";
+import { FilterForm, Pagination, SearchBox, Sel, SortTh } from "@/components/admin-list";
+import { BulkButton, SelectAll } from "@/components/bulk";
+import { link, paging } from "@/lib/admin-list";
+import { listAlumni } from "@/lib/admin-queries";
+import { FIELDS } from "@/lib/form";
 import { getPool } from "@/lib/pool";
-import { removeSampleAlumni } from "../actions";
+import { bulkAlumni } from "../actions";
 
 export const metadata = { title: "Directory" };
+const BASE = "/admin/directory";
 
-type Row = { id: number; name: string; batch: number; school: string; profession: string; city: string; country: string; consent: boolean; demo: boolean; email: string | null };
+type Row = { id: number; name: string; batch: number; school: string; profession: string; employer: string; city: string; country: string; field: string; mentor: boolean; consent: boolean; account_email: string | null };
 
 export default async function Directory({ searchParams }: PageProps<"/admin/directory">) {
   const sp = await searchParams;
-  const q = typeof sp.q === "string" ? sp.q.trim() : "";
-  const like = q ? `%${q}%` : null;
-  const rows = (await getPool().query(
-    `SELECT a.id, a.name, a.batch, a.school, a.profession, a.city, a.country, a.consent, a.demo, u.email
-     FROM alumni a LEFT JOIN "user" u ON u.id = a.user_id
-     WHERE $1::text IS NULL OR a.name ILIKE $1 OR a.city ILIKE $1 OR a.country ILIKE $1 OR a.profession ILIKE $1 OR u.email ILIKE $1
-     ORDER BY a.name LIMIT 300`, [like])).rows as Row[];
-  const samples = Number((await getPool().query(`SELECT count(*) FROM alumni WHERE demo = true AND user_id IS NULL`)).rows[0].count);
+  const pg = paging(sp);
+  const { rows, total, sort, dir } = (await listAlumni(sp, pg)) as { rows: Row[]; total: number; sort: string; dir: string };
+  const q = (col: string) => getPool().query(`SELECT DISTINCT ${col} AS v FROM alumni WHERE ${col} <> '' ORDER BY 1`).then((r) => r.rows.map((x) => x.v as string));
+  const [countries, fields] = await Promise.all([q("country"), q("field")]);
+  const back = link(BASE, sp, { page: typeof sp.page === "string" ? sp.page : undefined });
+  const v = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const th = { base: BASE, sp, sort, dir };
 
   return (
     <>
       <ListHead title="Directory" sub="Every alumni record. Visitors only see the ones marked visible." href="/admin/directory/new" cta="Add an alumnus" />
       <Flash msg={sp.msg} />
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <form className="flex flex-1 gap-2 sm:max-w-md">
-          <label htmlFor="q" className="sr-only">Search</label>
-          <input id="q" name="q" defaultValue={q} placeholder="Search name, city, country, email" className="field" />
-          <button className="btn btn-secondary">Search</button>
-        </form>
-        {samples > 0 && (
-          <ConfirmForm action={removeSampleAlumni} message={`Remove the ${samples} sample records? Real and linked records are kept.`}>
-            <button className="text-sm font-bold text-oro-red hover:underline">Remove {samples} sample records</button>
-          </ConfirmForm>
-        )}
-      </div>
 
-      {rows.length === 0 ? <Empty>No records match.</Empty> : (
-        <ul className="panel divide-y divide-line">
-          {rows.map((a) => (
-            <li key={a.id}>
-              <Link href={`/admin/directory/${a.id}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 hover:bg-odaa-50">
-                <span className="min-w-0">
-                  <span className="block font-bold text-odaa-900">{a.name}</span>
-                  <span className="block text-sm text-muted">{a.profession} · {a.city ? `${a.city}, ` : ""}{a.country} · class of {a.batch}</span>
-                </span>
-                <span className="flex flex-wrap items-center gap-2">
-                  {a.demo && <span className="badge !bg-slate-100 !text-slate-600">Sample</span>}
-                  {a.email && <span className="badge !bg-oro-gold/25 !text-odaa-900">Linked: {a.email}</span>}
-                  <span className={`badge ${a.consent ? "" : "!bg-slate-100 !text-slate-600"}`}>{a.consent ? "Visible" : "Hidden"}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <FilterForm base={BASE} sp={sp} exportKind="alumni">
+        <SearchBox value={v("q")} placeholder="Name, city, employer, email…" />
+        <Sel name="country" label="Country" value={v("country")} options={countries} />
+        <Sel name="field" label="Field" value={v("field")} options={[...new Set([...FIELDS, ...fields])].sort()} />
+        <Sel name="school" label="Campus" value={v("school")} options={["Adama", "Bishoftu"]} />
+        <Sel name="vis" label="Visibility" value={v("vis")} options={[["visible", "Visible"], ["hidden", "Hidden"]]} />
+        <Sel name="link" label="Account" value={v("link")} options={[["linked", "Has an account"], ["unlinked", "No account"]]} />
+        <div>
+          <label className="label !text-xs" htmlFor="f-from">Class from</label>
+          <input id="f-from" name="from" type="number" min={1990} max={2100} defaultValue={v("from")} className="field !min-h-10 !text-sm" />
+        </div>
+        <div>
+          <label className="label !text-xs" htmlFor="f-to">Class to</label>
+          <input id="f-to" name="to" type="number" min={1990} max={2100} defaultValue={v("to")} className="field !min-h-10 !text-sm" />
+        </div>
+        <label className="flex min-h-10 items-center gap-2 self-end text-sm font-semibold">
+          <input type="checkbox" name="mentor" value="1" defaultChecked={v("mentor") === "1"} className="h-4 w-4 accent-odaa-700" /> Mentors only
+        </label>
+      </FilterForm>
+
+      <form action={bulkAlumni}>
+        <input type="hidden" name="back" value={back} />
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm font-semibold text-muted">With selected:</span>
+          <BulkButton op="show">Make visible</BulkButton>
+          <BulkButton op="hide">Hide</BulkButton>
+          <BulkButton op="delete" danger confirm="Delete {n} records from the directory? This cannot be undone.">Delete</BulkButton>
+        </div>
+
+        {rows.length === 0 ? <Empty>No records match these filters.</Empty> : (
+          <div className="panel overflow-x-auto">
+            <table className="w-full min-w-[56rem] text-sm">
+              <thead className="border-b border-line bg-odaa-50">
+                <tr>
+                  <th scope="col" className="w-10 px-4 py-3"><SelectAll name="ids" /></th>
+                  <SortTh {...th} col="name">Name</SortTh>
+                  <SortTh {...th} col="class">Class</SortTh>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted">Campus</th>
+                  <SortTh {...th} col="country">Location</SortTh>
+                  <SortTh {...th} col="field">Field</SortTh>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted">Account</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((a) => (
+                  <tr key={a.id} className="hover:bg-odaa-50/60">
+                    <td className="px-4 py-3"><input type="checkbox" name="ids" value={a.id} aria-label={`Select ${a.name}`} className="h-4 w-4 accent-odaa-700" /></td>
+                    <td className="px-4 py-3">
+                      <Link href={`/admin/directory/${a.id}`} className="font-bold text-odaa-900 hover:text-odaa-600">{a.name}</Link>
+                      <span className="block text-xs text-muted">{a.profession}{a.employer ? ` · ${a.employer}` : ""}</span>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">{a.batch}</td>
+                    <td className="px-4 py-3">{a.school}</td>
+                    <td className="px-4 py-3">{[a.city, a.country].filter(Boolean).join(", ")}</td>
+                    <td className="px-4 py-3">{a.field}</td>
+                    <td className="max-w-48 truncate px-4 py-3 text-xs text-muted" title={a.account_email ?? ""}>{a.account_email ?? "None"}</td>
+                    <td className="px-4 py-3">
+                      <span className="flex flex-wrap gap-1.5">
+                        <span className={`badge ${a.consent ? "" : "!bg-slate-100 !text-slate-600"}`}>{a.consent ? "Visible" : "Hidden"}</span>
+                        {a.mentor && <span className="badge !bg-oro-gold/25 !text-odaa-900">Mentor</span>}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </form>
+      <Pagination base={BASE} sp={sp} total={total} page={pg.page} size={pg.size} />
     </>
   );
 }

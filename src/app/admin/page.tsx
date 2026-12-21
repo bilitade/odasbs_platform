@@ -1,7 +1,33 @@
 import Link from "next/link";
 import { getPool } from "@/lib/pool";
 
+type Row = { k: string; n: number };
+function Bars({ title, rows, href }: { title: string; rows: Row[]; href: (k: string) => string }) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  return (
+    <section className="panel p-5">
+      <h3 className="mb-4 font-bold text-odaa-900">{title}</h3>
+      {rows.length === 0 ? <p className="text-sm text-muted">No data yet.</p> : (
+        <ul className="space-y-2.5">
+          {rows.map((r) => (
+            <li key={r.k}>
+              <Link href={href(r.k)} className="group block">
+                <span className="flex justify-between text-sm"><span className="truncate group-hover:text-odaa-600">{r.k}</span><b className="tabular-nums">{r.n}</b></span>
+                <span className="mt-1 block h-1.5 rounded-full bg-odaa-100"><span className="block h-full rounded-full bg-odaa-600" style={{ width: `${(r.n / max) * 100}%` }} /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default async function Overview() {
+  const grp = async (col: string, n: number, order = "n DESC, k") =>
+    (await getPool().query(`SELECT ${col}::text AS k, count(*)::int AS n FROM alumni WHERE ${col}::text <> '' GROUP BY 1 ORDER BY ${order} LIMIT ${n}`)).rows as Row[];
+  const [countries, fields, classes] = await Promise.all([grp("country", 8), grp("field", 8), grp("batch", 8, "k DESC")]);
+  const recent = (await getPool().query(`SELECT id, name, email, status FROM "user" ORDER BY "createdAt" DESC LIMIT 6`)).rows as { id: string; name: string; email: string; status: string }[];
   const q = async (t: string) => Number((await getPool().query(`SELECT count(*) FROM ${t}`)).rows[0].count);
   const [pending, members, alumni, visible, news, events, jobs] = await Promise.all([
     q(`"user" WHERE status = 'pending' AND role <> 'admin'`),
@@ -31,10 +57,41 @@ export default async function Overview() {
           </li>
         ))}
       </ul>
-      <div className="mt-10 grid gap-3 sm:grid-cols-3">
-        <Link href="/admin/news/new" className="btn btn-secondary">Write an article</Link>
-        <Link href="/admin/events/new" className="btn btn-secondary">Add an event</Link>
-        <Link href="/admin/directory/new" className="btn btn-secondary">Add an alumnus</Link>
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        <Bars title="Where alumni live" rows={countries} href={(k) => `/admin/directory?country=${encodeURIComponent(k)}`} />
+        <Bars title="What they do" rows={fields} href={(k) => `/admin/directory?field=${encodeURIComponent(k)}`} />
+        <Bars title="Classes" rows={classes} href={(k) => `/admin/directory?from=${k}&to=${k}`} />
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <section className="panel p-5">
+          <div className="mb-3 flex items-center justify-between"><h3 className="font-bold text-odaa-900">Latest sign-ups</h3><Link href="/admin/members?status=all" className="text-sm font-bold text-odaa-800 underline underline-offset-4">All members</Link></div>
+          {recent.length === 0 ? <p className="text-sm text-muted">No sign-ups yet.</p> : (
+            <ul className="divide-y divide-line">
+              {recent.map((r) => (
+                <li key={r.id}><Link href={`/admin/members/${r.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-odaa-600">
+                  <span className="min-w-0"><b className="block truncate text-odaa-900">{r.name}</b><span className="block truncate text-xs text-muted">{r.email}</span></span>
+                  <span className="badge shrink-0 capitalize">{r.status}</span>
+                </Link></li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="panel p-5">
+          <h3 className="mb-3 font-bold text-odaa-900">Quick actions</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link href="/admin/news/new" className="btn btn-secondary">Write an article</Link>
+            <Link href="/admin/events/new" className="btn btn-secondary">Add an event</Link>
+            <Link href="/admin/opportunities/new" className="btn btn-secondary">Add an opportunity</Link>
+            <Link href="/admin/directory/new" className="btn btn-secondary">Add an alumnus</Link>
+          </div>
+          <h3 className="mb-3 mt-6 font-bold text-odaa-900">Download data (CSV)</h3>
+          <div className="flex flex-wrap gap-2">
+            {["alumni", "members", "news", "events", "opportunities"].map((k) => (
+              <a key={k} href={`/admin/export/${k}${k === "members" ? "?status=all" : ""}`} download className="rounded-full border border-line px-3.5 py-1.5 text-sm font-bold capitalize hover:border-odaa-600">{k === "alumni" ? "Directory" : k}</a>
+            ))}
+          </div>
+        </section>
       </div>
     </>
   );

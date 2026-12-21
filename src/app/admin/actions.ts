@@ -148,13 +148,6 @@ export async function deleteAlumnus(fd: FormData) {
   redirect("/admin/directory?msg=deleted");
 }
 
-export async function removeSampleAlumni() {
-  await requireAdmin();
-  await getPool().query(`DELETE FROM alumni WHERE demo = true AND user_id IS NULL`);
-  publicPaths("/admin/directory", "/directory", "/map");
-  redirect("/admin/directory?msg=samples");
-}
-
 /* ───────────── News ───────────── */
 
 export async function saveNews(fd: FormData) {
@@ -228,4 +221,41 @@ export async function deleteJob(fd: FormData) {
   await getPool().query(`DELETE FROM jobs WHERE id = $1`, [int(fd, "id")]);
   publicPaths("/admin/opportunities", "/opportunities");
   redirect("/admin/opportunities?msg=deleted");
+}
+
+/* ───────────── Bulk actions ───────────── */
+
+const idList = (fd: FormData) => fd.getAll("ids").map((v) => String(v)).filter(Boolean).slice(0, 500);
+const backTo = (fd: FormData, prefix: string) => {
+  const b = str(fd, "back", 600);
+  return b.startsWith(prefix) ? b : prefix;
+};
+const withMsg = (url: string, msg: string) => `${url}${url.includes("?") ? "&" : "?"}msg=${encodeURIComponent(msg)}`;
+
+export async function bulkAlumni(fd: FormData) {
+  await requireAdmin();
+  const ids = idList(fd).map(Number).filter(Number.isInteger);
+  const op = str(fd, "op");
+  const back = backTo(fd, "/admin/directory");
+  if (!ids.length) redirect(back);
+  const pool = getPool();
+  if (op === "show") await pool.query(`UPDATE alumni SET consent = true, updated_at = now() WHERE id = ANY($1::int[])`, [ids]);
+  else if (op === "hide") await pool.query(`UPDATE alumni SET consent = false, updated_at = now() WHERE id = ANY($1::int[])`, [ids]);
+  else if (op === "delete") await pool.query(`DELETE FROM alumni WHERE id = ANY($1::int[])`, [ids]);
+  else redirect(back);
+  publicPaths("/admin/directory", "/directory", "/map", "/account");
+  redirect(withMsg(back, `bulk:${ids.length}`));
+}
+
+export async function bulkMembers(fd: FormData) {
+  const me = await requireAdmin();
+  const ids = idList(fd).filter((i) => i !== me.id);
+  const op = str(fd, "op");
+  const back = backTo(fd, "/admin/members");
+  if (!ids.length) redirect(back);
+  const status = { approve: "approved", decline: "rejected", pending: "pending" }[op];
+  if (!status) redirect(back);
+  await getPool().query(`UPDATE "user" SET status = $2, "updatedAt" = now() WHERE id = ANY($1::text[]) AND role <> 'admin'`, [ids, status]);
+  publicPaths("/admin/members", "/account");
+  redirect(withMsg(back, `bulk:${ids.length}`));
 }
