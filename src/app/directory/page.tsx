@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAlumni, getFacets, type Filters } from "@/lib/db";
 import { PageHead } from "@/components/chrome";
 import { Avatar } from "@/components/avatar";
+import { DirectoryFilters } from "@/components/directory-filters";
 
 export const metadata: Metadata = { title: "Directory" };
 export const dynamic = "force-dynamic";
@@ -42,103 +43,55 @@ export default async function Directory({ searchParams }: PageProps<"/directory"
   const years: number[] = [];
   for (let y = facets.maxYear; y >= facets.minYear; y--) years.push(y);
 
+  const pin = (
+    <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" /><circle cx="10" cy="8" r="2.2" />
+    </svg>
+  );
+
   return (
     <>
       <PageHead eyebrow="Directory" title="Find your people" sub="Browse ODASBS graduates by country, field and graduation year." />
-      <div className="wrap grid gap-8 py-10 lg:grid-cols-[17rem_1fr] lg:gap-12">
-        <aside>
-          <input type="checkbox" id="filters-toggle" className="peer sr-only" defaultChecked={active.length > 0} />
-          <label
-            htmlFor="filters-toggle"
-            className="panel flex min-h-11 cursor-pointer items-center justify-between px-4 text-sm font-bold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-odaa-600 lg:hidden"
-          >
-            Filters
-            {active.length > 0 && <span className="badge !bg-brand !text-white">{active.length} active</span>}
-          </label>
-          <form role="search" className="mt-3 hidden space-y-4 peer-checked:block lg:sticky lg:top-24 lg:mt-0 lg:block">
-            <div>
-              <label className="label" htmlFor="q">Search</label>
-              <input id="q" name="q" type="search" defaultValue={f.q} placeholder="Name, job, employer, city" className="field" />
-            </div>
-            <div>
-              <label className="label" htmlFor="country">Country</label>
-              <select id="country" name="country" defaultValue={f.country ?? ""} className="field">
-                <option value="">All countries</option>
-                {facets.countries.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="field">Field</label>
-              <select id="field" name="field" defaultValue={f.field ?? ""} className="field">
-                <option value="">All fields</option>
-                {facets.fields.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </div>
-            <fieldset>
-              <legend className="label">Graduation year</legend>
-              <div className="grid grid-cols-2 gap-2">
-                <select name="from" defaultValue={f.from ?? ""} className="field" aria-label="From year">
-                  <option value="">From</option>
-                  {[...years].reverse().map((y) => <option key={y}>{y}</option>)}
-                </select>
-                <select name="to" defaultValue={f.to ?? ""} className="field" aria-label="To year">
-                  <option value="">To</option>
-                  {years.map((y) => <option key={y}>{y}</option>)}
-                </select>
-              </div>
-            </fieldset>
-            <div>
-              <label className="label" htmlFor="school">Campus</label>
-              <select id="school" name="school" defaultValue={f.school ?? ""} className="field">
-                <option value="">All campuses</option>
-                {facets.schools.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="sort">Sort by</label>
-              <select id="sort" name="sort" defaultValue={f.sort} className="field">
-                <option value="newest">Newest graduates</option>
-                <option value="oldest">Oldest graduates</option>
-                <option value="name">Name (A to Z)</option>
-              </select>
-            </div>
-            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-              <input type="checkbox" name="mentor" value="1" defaultChecked={f.mentor} className="h-5 w-5 accent-odaa-700" />
-              Available as mentor
-            </label>
-            <div className="flex gap-2">
-              <button className="btn btn-primary flex-1">Apply</button>
-              <Link href="/directory" className="btn btn-secondary">Reset</Link>
-            </div>
-          </form>
-        </aside>
+      <div className="wrap py-8 md:py-10">
+        <DirectoryFilters
+          countries={facets.countries} fields={facets.fields} schools={facets.schools} years={years}
+          values={{ q: f.q, country: f.country, field: f.field, school: f.school, from: f.from, to: f.to, mentor: !!f.mentor, sort: f.sort ?? "newest" }}
+          activeCount={active.length}
+        />
 
-        <section aria-live="polite">
+        <section aria-live="polite" className="mt-6">
           <div className="flex flex-wrap items-center gap-2">
             <p className="mr-2 text-sm text-muted">
-              <b className="text-ink">{list.length}</b> of {facets.total} alumni
+              {active.length > 0 ? <>Showing <b className="text-ink">{list.length}</b> of {facets.total} alumni</> : <><b className="text-ink">{facets.total}</b> alumni</>}
             </p>
             {active.map(([k, v]) => (
-              <Link key={k} href={without(k)} aria-label={`Remove filter ${v}`} className="inline-flex min-h-8 items-center rounded-md bg-odaa-100 px-3 text-xs font-bold text-odaa-800 hover:bg-odaa-200">
+              <Link key={k} href={without(k)} aria-label={`Remove filter ${v}`} className="inline-flex min-h-8 items-center rounded-full bg-odaa-100 px-3 text-xs font-bold text-odaa-800 hover:bg-odaa-200">
                 {v} <span aria-hidden className="ml-1.5">×</span>
               </Link>
             ))}
           </div>
 
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((a) => (
               <li key={a.id}>
-                <Link href={`/directory/${a.id}`} className="panel group flex h-full flex-col p-5 transition-colors hover:border-odaa-600">
-                  <div className="flex items-start justify-between">
-                    <Avatar name={a.name} />
-                    {a.mentor && <span className="badge">Mentor</span>}
+                <Link href={`/directory/${a.id}`} className="panel group flex h-full flex-col gap-4 p-5 transition-all hover:-translate-y-0.5 hover:border-odaa-600 hover:shadow-[0_12px_28px_-18px_rgba(7,46,32,0.5)]">
+                  <div className="flex items-center gap-4">
+                    <Avatar name={a.name} size={52} />
+                    <div className="min-w-0">
+                      <h3 className="truncate font-bold text-odaa-900 group-hover:text-odaa-600">{a.name}</h3>
+                      <p className="truncate text-sm text-ink/80">{a.profession}</p>
+                    </div>
                   </div>
-                  <h3 className="mt-4 font-bold text-odaa-900 group-hover:text-odaa-600">{a.name}</h3>
-                  <p className="text-sm">{a.profession}</p>
-                  <p className="text-sm text-muted">{a.employer}</p>
-                  <p className="mt-auto border-t border-line pt-3 text-xs text-muted [margin-top:1rem]">
-                    {a.city}, {a.country} · Class of {a.batch}
-                  </p>
+                  <p className="line-clamp-1 text-sm text-muted">{a.employer || "\u00a0"}</p>
+                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
+                    <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted">
+                      {pin}<span className="line-clamp-2">{[a.city, a.country].filter(Boolean).join(", ")}</span>
+                    </p>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      {a.mentor && <span className="badge !bg-oro-gold/25 !text-odaa-900">Mentor</span>}
+                      <span className="text-xs font-bold text-odaa-800">Class of {a.batch}</span>
+                    </div>
+                  </div>
                 </Link>
               </li>
             ))}
