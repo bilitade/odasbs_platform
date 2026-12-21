@@ -21,38 +21,40 @@ export default async function Volunteer() {
   return (
     <>
       <PageHead eyebrow="Volunteer" title="Give your time, change a path" sub="Every graduate once had someone show them the way. Choose how you want to be that person." />
-      <div className="wrap py-10 md:py-16">
+      <div className="wrap py-5 md:py-8">
         <ul className="divide-y divide-line border-y border-line">
           {ways.map(([t, d, time, where]) => (
-            <li key={t} className="grid gap-3 py-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
+            <li key={t} className="grid gap-2 py-4 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
               <div>
                 <h2 className="t-h3 text-odaa-900">{t}</h2>
-                <p className="mt-1 max-w-2xl text-muted">{d}</p>
-                <p className="mt-2 flex flex-wrap gap-2">
+                <p className="mt-0.5 max-w-2xl text-sm text-muted">{d}</p>
+                <p className="mt-1.5 flex flex-wrap gap-1.5">
                   <span className="badge">{time}</span>
                   <span className="badge">{where}</span>
                 </p>
               </div>
-              <Link href="/join" className="btn btn-secondary">I can help</Link>
+              <Link href="/join" className="btn btn-secondary !min-h-[34px] justify-self-start">I can help</Link>
             </li>
           ))}
         </ul>
 
-        <h2 className="t-h2 mt-20 text-odaa-900">Our mentors ({mentors.length})</h2>
-        <p className="mt-2 text-muted">Graduates who have already said yes.</p>
-        <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {mentors.length > 0 && (<>
+        <h2 className="t-h2 mt-10 text-odaa-900">Our mentors ({mentors.length})</h2>
+        <p className="mt-1 text-sm text-muted">Graduates who have already said yes.</p>
+        <ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {mentors.map((m) => (
             <li key={m.id}>
-              <Link href={`/directory/${m.id}`} className="group flex items-center gap-4 border-b border-line py-4">
-                <Avatar name={m.name} size={44} />
+              <Link href={`/directory/${m.id}`} className="group flex items-center gap-3 border-b border-line py-2.5">
+                <Avatar name={m.name} size={36} />
                 <span className="min-w-0">
                   <span className="block truncate font-bold text-odaa-900 group-hover:text-odaa-600">{m.name}</span>
-                  <span className="block truncate text-sm text-muted">{m.field} · {m.country}</span>
+                  <span className="block truncate text-xs text-muted">{m.field} · {m.country}</span>
                 </span>
               </Link>
             </li>
           ))}
         </ul>
+        </>)}
       </div>
     </>
   );

@@ -52,7 +52,7 @@ export default async function Directory({ searchParams }: PageProps<"/directory"
   return (
     <>
       <PageHead eyebrow="Directory" title="Find your people" sub="Browse ODASBS graduates by country, field and graduation year." />
-      <div className="wrap py-8 md:py-10">
+      <div className="wrap py-5 md:py-6">
         <DirectoryFilters
           countries={facets.countries} fields={facets.fields} schools={facets.schools} years={years}
           values={{ q: f.q, country: f.country, field: f.field, school: f.school, from: f.from, to: f.to, mentor: !!f.mentor, sort: f.sort ?? "newest" }}
@@ -98,7 +98,7 @@ export default async function Directory({ searchParams }: PageProps<"/directory"
           </ul>
 
           {list.length === 0 && (
-            <div className="mt-6 rounded-[10px] border border-dashed border-line px-6 py-16 text-center">
+            <div className="mt-6 rounded-[10px] border border-dashed border-line px-6 py-10 text-center">
               <p className="font-bold">No alumni match those filters</p>
               <p className="mt-1 text-sm text-muted">Try widening the year range or removing a filter.</p>
               <Link href="/directory" className="link-u mt-4 inline-block text-sm">Clear all filters</Link>

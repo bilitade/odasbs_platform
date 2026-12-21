@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   if (await getViewer()) redirect("/account");
   return (
-    <div className="wrap py-12 md:py-20">
+    <div className="wrap py-8 md:py-12">
       <AuthForm mode="sign-up" google={googleEnabled} />
     </div>
   );

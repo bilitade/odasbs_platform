@@ -17,9 +17,9 @@ export default async function MapPage() {
   return (
     <>
       <PageHead eyebrow="Map" title="Alumni around the world" sub="Zoom in, pick a country and meet the graduates who live there. Everyone shown here chose to be visible." />
-      <div className="wrap py-8 md:py-12">
+      <div className="wrap py-5 md:py-8">
         <MapExplorer people={people} />
-        <div className="mt-10 flex flex-col gap-4 rounded-[10px] bg-odaa-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 rounded-[10px] bg-odaa-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="t-h3 text-odaa-900">Not on the map yet?</h2>
             <p className="mt-1 text-sm text-muted">Register and tick the visibility option. You can change your mind at any time.</p>

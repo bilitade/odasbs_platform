@@ -33,7 +33,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   return (
     <>
       <PageHead eyebrow="My account" title={`Hello, ${v.name.split(" ")[0]}`} sub={v.email} />
-      <div className="wrap max-w-3xl py-10 md:py-14">
+      <div className="wrap max-w-3xl py-6 md:py-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <span className="badge">{badge}</span>
           <div className="flex gap-2">

@@ -17,7 +17,7 @@ export default async function Join() {
   return (
     <>
       <PageHead eyebrow="Join" title="Join the ODASBS network" sub="Free for every graduate. Every profile is verified by the alumni committee." />
-      <div className="wrap grid gap-12 py-12 md:py-16 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+      <div className="wrap grid gap-8 py-6 md:py-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
         <ol className="space-y-8">
           {steps.map((s) => (
             <li key={s.n} className="flex gap-5">

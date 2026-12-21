@@ -22,15 +22,15 @@ export default async function Opportunities({ searchParams }: PageProps<"/opport
   return (
     <>
       <PageHead eyebrow="Opportunities" title="Opportunities from the family" sub="Jobs, scholarships, internships and programmes shared by alumni and the school, for ODASBS graduates." />
-      <div className="wrap py-10 md:py-14">
+      <div className="wrap py-5 md:py-8">
         {types.length > 1 && (
-          <nav aria-label="Filter by type" className="mb-8 flex flex-wrap gap-2">
+          <nav aria-label="Filter by type" className="mb-5 flex flex-wrap gap-1.5">
             {[undefined, ...types].map((t) => (
               <Link
                 key={t ?? "all"}
                 href={t ? `/opportunities?type=${encodeURIComponent(t)}` : "/opportunities"}
                 aria-current={t === type ? "page" : undefined}
-                className={`rounded-full border px-4 py-1.5 text-sm font-bold ${t === type ? "border-brand bg-brand text-white" : "border-line text-ink/75 hover:border-odaa-600"}`}
+                className={`rounded-full border px-3 py-1 text-[0.8125rem] font-bold ${t === type ? "border-brand bg-brand text-white" : "border-line text-ink/75 hover:border-odaa-600"}`}
               >
                 {t ?? "All"}
               </Link>
@@ -43,7 +43,7 @@ export default async function Opportunities({ searchParams }: PageProps<"/opport
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {list.map((j) => (
-              <li key={j.id} className={`panel flex flex-col gap-4 p-5 sm:p-6 ${closed(j) ? "opacity-60" : ""}`}>
+              <li key={j.id} className={`panel flex flex-col gap-3 p-4 ${closed(j) ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <span className="badge">{j.type}</span>
                   {j.deadline && (
@@ -67,7 +67,7 @@ export default async function Opportunities({ searchParams }: PageProps<"/opport
           </ul>
         )}
 
-        <p className="mt-10 text-sm text-muted">
+        <p className="mt-6 text-sm text-muted">
           Know of a job, scholarship or programme worth sharing? Pass it to the alumni committee and it will appear here.
         </p>
       </div>

@@ -38,7 +38,7 @@ export default async function Home() {
             <Link href="/join" className="btn btn-primary">Join the network</Link>
             <Link href="/directory" className="btn btn-secondary">Browse the directory</Link>
           </div>
-          <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
+          <dl className="mt-6 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
             {[
               [alumni.length.toLocaleString(), "Alumni members"],
               [String(countries), "Countries"],
@@ -78,7 +78,7 @@ export default async function Home() {
             <h2 className="t-h2 max-w-xl text-odaa-900">From Adama and Bishoftu to every continent.</h2>
             <p className="text-sm text-muted">{alumni.length} alumni · {countries} countries</p>
           </div>
-          <div className="mt-10">
+          <div className="mt-6">
             <NetworkMap people={people} />
           </div>
         </div>

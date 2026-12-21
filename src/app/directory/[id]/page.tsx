@@ -35,23 +35,23 @@ export default async function Profile({ params }: PageProps<"/directory/[id]">) 
   ];
 
   return (
-    <div className="wrap max-w-3xl py-10 md:py-16">
-      <Link href="/directory" className="link-u text-sm">Back to directory</Link>
-      <header className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
-        <Avatar name={a.name} size={104} />
+    <div className="wrap max-w-3xl py-5 md:py-8">
+      <Link href="/directory" className="link-u text-[0.8125rem]">Back to directory</Link>
+      <header className="mt-4 flex items-center gap-4">
+        <Avatar name={a.name} size={72} />
         <div>
           <h1 className="t-h1 text-odaa-900">{a.name}</h1>
-          <p className="t-lead mt-2">{a.profession}, {a.employer}</p>
-          {a.mentor && <span className="badge mt-4">Available as mentor</span>}
+          <p className="t-lead mt-1">{a.profession}, {a.employer}</p>
+          {a.mentor && <span className="badge mt-2">Available as mentor</span>}
         </div>
       </header>
 
-      <section className="mt-10">
+      <section className="mt-6">
         <h2 className="t-eyebrow">About</h2>
-        <p className="mt-3 text-lg leading-relaxed">{a.bio}</p>
+        <p className="mt-2 text-base leading-relaxed">{a.bio}</p>
       </section>
 
-      <dl className="mt-10 divide-y divide-line border-y border-line">
+      <dl className="mt-6 divide-y divide-line border-y border-line">
         {facts.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-6 py-4">
             <dt className="text-sm text-muted">{k}</dt>
@@ -60,7 +60,7 @@ export default async function Profile({ params }: PageProps<"/directory/[id]">) 
         ))}
       </dl>
 
-      <section aria-labelledby="contact" className="panel mt-10 p-6 sm:p-8">
+      <section aria-labelledby="contact" className="panel mt-6 p-4 sm:p-5">
         <h2 id="contact" className="t-h3 text-odaa-900">Get in touch with {first}</h2>
         {viewer?.status === "approved" ? (
           hasContact ? (
