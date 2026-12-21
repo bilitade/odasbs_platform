@@ -54,14 +54,14 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
         onClick={() => setSelected(null)}
       >
         {landPaths.map((d, i) => (
-          <path key={i} d={d} fill="#e9f0ec" stroke="#ffffff" strokeWidth={0.6} />
+          <path key={i} d={d} fill="var(--map-land)" stroke="var(--surface)" strokeWidth={0.6} />
         ))}
 
         {cities.filter((c) => c.city !== HOME).map((c) => (
           <path
             key={c.city}
             d={path({ type: "LineString", coordinates: [home, c.coords] } as never) ?? ""}
-            fill="none" stroke="#15734a" strokeWidth={1.1} strokeDasharray="3 5" className="map-arc"
+            fill="none" stroke="var(--marker)" strokeWidth={1.1} strokeDasharray="3 5" className="map-arc"
             strokeOpacity={selected ? (selected === c.city || selected === HOME ? 0.55 : 0.1) : 0.32}
           />
         ))}
@@ -83,9 +83,9 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c.city); } else if (e.key === "Escape") setSelected(null); }}
             >
               <circle cx={x} cy={y} r={Math.max(r + 8, 14)} fill="transparent" />
-              <circle cx={x} cy={y} r={Math.max(r * 1.8, 9)} fill={isHome ? "#c0342c" : "#15734a"} opacity={isSel ? 0.2 : 0.1} />
+              <circle cx={x} cy={y} r={Math.max(r * 1.8, 9)} fill={isHome ? "#c0342c" : "var(--marker)"} opacity={isSel ? 0.2 : 0.1} />
               {isHome && <circle cx={x} cy={y} r={r} fill="none" stroke="#c0342c" strokeWidth={1.5} className="map-pulse" />}
-              <circle cx={x} cy={y} r={r} fill={isHome ? "#c0342c" : "#0f5a3a"} stroke={isSel ? "#d9a21f" : "#ffffff"} strokeWidth={isSel ? 2.2 : 1.3} />
+              <circle cx={x} cy={y} r={r} fill={isHome ? "#c0342c" : "var(--marker-deep)"} stroke={isSel ? "#d9a21f" : "var(--surface)"} strokeWidth={isSel ? 2.2 : 1.3} />
             </g>
           );
         })}

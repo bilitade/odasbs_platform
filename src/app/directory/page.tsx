@@ -53,7 +53,7 @@ export default async function Directory({ searchParams }: PageProps<"/directory"
             className="panel flex min-h-11 cursor-pointer items-center justify-between px-4 text-sm font-bold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-odaa-600 lg:hidden"
           >
             Filters
-            {active.length > 0 && <span className="badge !bg-odaa-800 !text-white">{active.length} active</span>}
+            {active.length > 0 && <span className="badge !bg-brand !text-white">{active.length} active</span>}
           </label>
           <form role="search" className="mt-3 hidden space-y-4 peer-checked:block lg:sticky lg:top-24 lg:mt-0 lg:block">
             <div>

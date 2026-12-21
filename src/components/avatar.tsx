@@ -1,9 +1,9 @@
 const tones = [
-  "bg-odaa-800 text-white",
+  "bg-brand text-white",
   "bg-odaa-600 text-white",
-  "bg-oro-gold text-odaa-900",
+  "bg-oro-gold text-[#072e20]",
   "bg-odaa-100 text-odaa-800",
-  "bg-odaa-900 text-oro-gold",
+  "bg-deep text-oro-gold",
 ];
 
 export function Avatar({ name, size = 56 }: { name: string; size?: number }) {

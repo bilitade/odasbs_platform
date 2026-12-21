@@ -112,7 +112,7 @@ export default async function Home() {
       </section>
 
       {/* CTA */}
-      <section className="bg-odaa-900 text-white">
+      <section className="bg-deep text-white">
         <div className="wrap section">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
             <div>

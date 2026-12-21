@@ -4,9 +4,9 @@ import { navLinks } from "./links";
 
 export { Nav } from "./nav";
 
-export function Footer() {
+export function Footer({ signedIn = false }: { signedIn?: boolean }) {
   return (
-    <footer className="mt-auto bg-odaa-900 text-white">
+    <footer className="mt-auto bg-deep text-white">
       <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Brand light />
@@ -27,8 +27,8 @@ export function Footer() {
         <div>
           <p className="t-eyebrow !text-oro-gold">Get involved</p>
           <ul className="mt-4 space-y-3 text-sm">
-            <li><Link href="/join" className="text-white/75 hover:text-white">Join the network</Link></li>
-            <li><Link href="/sign-in" className="text-white/75 hover:text-white">Sign in</Link></li>
+            {!signedIn && <li><Link href="/join" className="text-white/75 hover:text-white">Join the network</Link></li>}
+            <li>{signedIn ? <Link href="/account" className="text-white/75 hover:text-white">My account</Link> : <Link href="/sign-in" className="text-white/75 hover:text-white">Sign in</Link>}</li>
             <li><Link href="/volunteer" className="text-white/75 hover:text-white">Volunteer</Link></li>
             <li><Link href="/jobs" className="text-white/75 hover:text-white">Post an opportunity</Link></li>
           </ul>

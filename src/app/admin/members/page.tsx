@@ -48,7 +48,7 @@ export default async function Members({ searchParams }: PageProps<"/admin/member
       <div role="tablist" className="mb-6 flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link key={t} href={`/admin/members?status=${t}`} aria-current={t === status ? "page" : undefined}
-            className={`rounded-full border px-4 py-1.5 text-sm font-bold capitalize ${t === status ? "border-odaa-800 bg-odaa-800 text-white" : "border-line text-ink/75 hover:border-odaa-600"}`}>
+            className={`rounded-full border px-4 py-1.5 text-sm font-bold capitalize ${t === status ? "border-odaa-800 bg-brand text-white" : "border-line text-ink/75 hover:border-odaa-600"}`}>
             {t}{t !== "all" && counts[t] ? ` · ${counts[t]}` : ""}
           </Link>
         ))}

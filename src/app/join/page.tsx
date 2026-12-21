@@ -21,7 +21,7 @@ export default async function Join() {
         <ol className="space-y-8">
           {steps.map((s) => (
             <li key={s.n} className="flex gap-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-odaa-800 text-sm font-bold text-white">{s.n}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{s.n}</span>
               <div>
                 <h2 className="t-h3 text-odaa-900">{s.t}</h2>
                 <p className="mt-1 text-muted">{s.d}</p>

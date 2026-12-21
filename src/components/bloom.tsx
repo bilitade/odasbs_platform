@@ -60,8 +60,8 @@ export function Bloom({
       </defs>
 
       <g filter="url(#pill-shadow)">
-        <rect x={left} y={top} width={w} height={h} rx={h / 2} fill="#fff" />
-        <path d={`M ${pointerX - 7 * s} ${pointerY} L ${pointerX} ${pointerY + dir * 8 * s} L ${pointerX + 7 * s} ${pointerY} Z`} fill="#fff" />
+        <rect x={left} y={top} width={w} height={h} rx={h / 2} fill="var(--surface)" />
+        <path d={`M ${pointerX - 7 * s} ${pointerY} L ${pointerX} ${pointerY + dir * 8 * s} L ${pointerX + 7 * s} ${pointerY} Z`} fill="var(--surface)" />
       </g>
 
       {shown.map((p, i) => {
@@ -76,7 +76,7 @@ export function Bloom({
               onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}
             >
-              <circle r={ar + 2.2 * s} fill="#fff" />
+              <circle r={ar + 2.2 * s} fill="var(--surface)" />
               <circle r={ar} fill={bg} />
               <text textAnchor="middle" dy="0.35em" fontSize={ar * 0.8} fontWeight={800} fill={fg} className="pointer-events-none">
                 {initials(p.name)}
@@ -90,7 +90,7 @@ export function Bloom({
         <Link href={`/directory?q=${encodeURIComponent(city)}`} aria-label={`${extra} more alumni in ${city}`}>
           <text
             x={left + pad + pileW + 10 * s} y={top + h / 2} dy="0.36em"
-            fontSize={15 * s} fontWeight={800} fill="#0b4530"
+            fontSize={15 * s} fontWeight={800} fill="var(--odaa-800)"
           >
             +{extra}
           </text>
@@ -99,8 +99,8 @@ export function Bloom({
 
       {hovered && (
         <g transform={`translate(${tipX} ${below ? top + h + 16 * s : top - 8 * s})`} className="pointer-events-none">
-          <text textAnchor="middle" fontSize={12 * s} fontWeight={800} fill="#0d1f17" stroke="#fff" strokeWidth={4 * s} paintOrder="stroke">{hovered.name}</text>
-          <text y={13 * s} textAnchor="middle" fontSize={10 * s} fontWeight={600} fill="#55645c" stroke="#fff" strokeWidth={3.5 * s} paintOrder="stroke">{hovered.profession}</text>
+          <text textAnchor="middle" fontSize={12 * s} fontWeight={800} fill="var(--ink)" stroke="var(--surface)" strokeWidth={4 * s} paintOrder="stroke">{hovered.name}</text>
+          <text y={13 * s} textAnchor="middle" fontSize={10 * s} fontWeight={600} fill="var(--muted)" stroke="var(--surface)" strokeWidth={3.5 * s} paintOrder="stroke">{hovered.profession}</text>
         </g>
       )}
     </g>

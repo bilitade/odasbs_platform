@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brand } from "./logo";
 import { navLinks } from "./links";
+import { ThemeToggle } from "./theme-toggle";
 
 export type NavViewer = { name: string; admin: boolean } | null;
 
@@ -26,7 +27,7 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur">
       <div className="wrap flex h-16 items-center justify-between">
         <Link href="/" aria-label="ODASBS Alumni home">
           <Brand />
@@ -48,6 +49,7 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {viewer ? (
             <>
               {viewer.admin && <Link href="/admin" className="hidden px-2 text-sm font-semibold text-ink/75 hover:text-odaa-600 sm:block">Admin</Link>}
@@ -75,7 +77,7 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-white lg:hidden">
+        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-surface lg:hidden">
           <nav aria-label="Mobile" className="wrap flex flex-col py-4">
             {navLinks.map((l) => (
               <Link

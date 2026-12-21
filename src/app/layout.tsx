@@ -12,19 +12,25 @@ export const metadata: Metadata = {
   openGraph: { title: "ODASBS Alumni", description: "Once ODASBS, always ODASBS.", type: "website" },
 };
 
+// Runs before first paint: saved choice, otherwise the system preference.
+const themeScript = `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
+
 export const viewport: Viewport = { themeColor: "#0b4530", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const v = await getViewer();
   return (
-    <html lang="en" className={`${manrope.variable} h-full antialiased`}>
+    <html lang="en" className={`${manrope.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
-        <a href="#main" className="sr-only z-[60] rounded-md bg-odaa-800 px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        <a href="#main" className="sr-only z-[60] rounded-md bg-brand px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>
         <Nav viewer={v ? { name: v.name, admin: v.role === "admin" } : null} />
         <main id="main" className="flex-1">{children}</main>
-        <Footer />
+        <Footer signedIn={!!v} />
       </body>
     </html>
   );
