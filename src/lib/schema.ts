@@ -12,11 +12,18 @@ export function ensureSchema() {
 async function run() {
   const c = await getPool().connect();
   try {
-    await c.query("SELECT pg_advisory_lock(727001)");
+    // One transaction with a transaction-scoped lock: it is released automatically on commit, rollback or a dropped
+    // connection, so a frozen serverless instance can never leave the lock held and block everyone else.
+    await c.query("BEGIN");
+    await c.query("SET LOCAL lock_timeout = '20s'");
+    await c.query("SELECT pg_advisory_xact_lock(727002)");
     for (const stmt of DDL) await c.query(stmt);
     if (process.env.SEED_DEMO !== "0") { await seedOnce(c); await fixSampleYears(c); }
+    await c.query("COMMIT");
+  } catch (e) {
+    await c.query("ROLLBACK").catch(() => {});
+    throw e;
   } finally {
-    await c.query("SELECT pg_advisory_unlock(727001)").catch(() => {});
     c.release();
   }
 }
