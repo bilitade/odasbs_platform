@@ -14,7 +14,27 @@ export const cityCoords: Record<string, [number, number]> = {
   Zurich: [8.54, 47.38], Singapore: [103.82, 1.35], Mumbai: [72.88, 19.08],
 };
 
-// Ethiopian cities sit a few pixels apart on a world map and their dots overlap,
-// so they are grouped into one Addis Ababa node.
-const GROUPED_WITH_ADDIS = new Set(["Adama", "Bishoftu", "Hawassa", "Jimma", "Bahir Dar", "Mekelle"]);
-export const hub = (city: string) => (GROUPED_WITH_ADDIS.has(city) ? "Addis Ababa" : city);
+export const HOME_COUNTRY = "Ethiopia";
+export const HOME_COORDS = cityCoords["Addis Ababa"];
+
+// Groups people by country. A country is drawn at the average position of its members' cities,
+// so it always sits where its alumni actually are. Ethiopia is anchored on Addis Ababa.
+export function countryPoints<T extends { city: string; country: string }>(people: T[]) {
+  const m = new Map<string, { country: string; people: T[]; coords: [number, number] }>();
+  const sums = new Map<string, { lon: number; lat: number; n: number }>();
+  for (const p of people) {
+    const c = cityCoords[p.city];
+    if (!c) continue;
+    const g = m.get(p.country) ?? { country: p.country, people: [], coords: c };
+    g.people.push(p);
+    m.set(p.country, g);
+    const t = sums.get(p.country) ?? { lon: 0, lat: 0, n: 0 };
+    t.lon += c[0]; t.lat += c[1]; t.n += 1;
+    sums.set(p.country, t);
+  }
+  for (const [k, g] of m) {
+    const t = sums.get(k)!;
+    g.coords = k === HOME_COUNTRY ? HOME_COORDS : [t.lon / t.n, t.lat / t.n];
+  }
+  return [...m.values()].sort((a, b) => b.people.length - a.people.length);
+}

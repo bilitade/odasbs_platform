@@ -23,7 +23,6 @@ export default async function Home() {
   const [alumni, events, news] = await Promise.all([getAlumni(), getEvents(), getNews()]);
   const countries = new Set(alumni.map((a) => a.country)).size;
   const people = alumni.map((a) => ({ id: a.id, name: a.name, profession: a.profession, city: a.city, country: a.country }));
-  const cityCount = new Set(alumni.map((a) => a.city)).size;
 
   return (
     <>
@@ -45,7 +44,7 @@ export default async function Home() {
         <div className="wrap section">
           <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
             <h2 className="t-h2 max-w-xl text-odaa-900">From Adama and Bishoftu to every continent.</h2>
-            <p className="text-sm text-muted">{alumni.length} alumni · {cityCount} cities · {countries} countries</p>
+            <p className="text-sm text-muted">{alumni.length} alumni · {countries} countries</p>
           </div>
           <div className="mt-10">
             <NetworkMap people={people} />

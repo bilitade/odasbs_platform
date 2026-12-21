@@ -16,7 +16,7 @@ export default async function MapPage() {
 
   return (
     <>
-      <PageHead eyebrow="Map" title="Alumni around the world" sub="Zoom in, pick a city and meet the graduates who live there. Everyone shown here chose to be visible." />
+      <PageHead eyebrow="Map" title="Alumni around the world" sub="Zoom in, pick a country and meet the graduates who live there. Everyone shown here chose to be visible." />
       <div className="wrap py-8 md:py-12">
         <MapExplorer people={people} />
         <div className="mt-10 flex flex-col gap-4 rounded-[10px] bg-odaa-50 p-6 sm:flex-row sm:items-center sm:justify-between">
