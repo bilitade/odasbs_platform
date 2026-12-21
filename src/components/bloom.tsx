@@ -15,62 +15,90 @@ const tones: [string, string][] = [
 const toneFor = (name: string) => tones[[...name].reduce((h, c) => h + c.charCodeAt(0), 0) % tones.length];
 const initials = (name: string) => name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 
-const MAX = 8;
+const SHOW = 3;
 
-// Ring of avatar circles drawn around a point in SVG space. `s` counters map zoom so circles keep their size.
+// A small pill above a map point: up to three overlapping avatars and a "+N" for the rest.
+// `s` counters map zoom so the pill keeps a constant on-screen size.
 export function Bloom({
-  x, y, people, s = 1, city,
-}: { x: number; y: number; people: BloomPerson[]; s?: number; city: string }) {
+  x, y, people, city, nodeR = 8, s = 1, bounds, below = false,
+}: {
+  x: number; y: number; people: BloomPerson[]; city: string;
+  nodeR?: number; s?: number; bounds?: [number, number]; below?: boolean;
+}) {
   const [hover, setHover] = useState<number | null>(null);
-  const extra = Math.max(0, people.length - MAX);
-  const shown = extra ? people.slice(0, MAX - 1) : people;
-  const slots = shown.length + (extra ? 1 : 0);
-  const r = 16 * s;
-  const ring = Math.max(30 * s, (slots * (r * 2 + 10 * s)) / (2 * Math.PI)) + (slots === 1 ? 6 * s : 0);
+  const shown = people.slice(0, SHOW);
+  const extra = people.length - shown.length;
 
-  const pos = (i: number) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / slots;
-    return { px: x + Math.cos(a) * ring, py: y + Math.sin(a) * ring };
-  };
+  const ar = 17 * s;                 // avatar radius
+  const step = ar * 1.55;            // ~22% overlap, like a face pile
+  const pad = 9 * s;
+  const pileW = ar * 2 + (shown.length - 1) * step;
+  const chipW = extra > 0 ? (String(extra).length + 1) * 10 * s + 12 * s : 0;
+  const w = pad * 2 + pileW + (extra > 0 ? 6 * s + chipW : 0);
+  const h = ar * 2 + pad * 2;
+  const gap = nodeR + 12 * s;
+
+  // Centre the pill on the node, but keep it inside the frame.
+  let cx = x;
+  if (bounds) cx = Math.min(bounds[1] - w / 2 - 4, Math.max(bounds[0] + w / 2 + 4, x));
+  const top = below ? y + gap : y - gap - h;
+  const left = cx - w / 2;
+  const pointerX = Math.min(left + w - 14 * s, Math.max(left + 14 * s, x));
+  const pointerY = below ? top : top + h;
+  const dir = below ? -1 : 1;
+
   const hovered = shown.find((p) => p.id === hover);
-  const hp = hovered ? pos(shown.indexOf(hovered)) : null;
+  const hoveredIndex = hovered ? shown.indexOf(hovered) : -1;
+  const tipX = left + pad + ar + hoveredIndex * step;
 
   return (
-    <g onPointerDown={(e) => e.stopPropagation()}>
-      <circle cx={x} cy={y} r={ring} fill="none" stroke="#15734a" strokeOpacity={0.25} strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />
+    <g onPointerDown={(e) => e.stopPropagation()} className="bloom-pop">
+      <defs>
+        <filter id="pill-shadow" x="-30%" y="-30%" width="160%" height="190%">
+          <feDropShadow dx="0" dy={2 * s} stdDeviation={3 * s} floodColor="#0d1f17" floodOpacity="0.18" />
+        </filter>
+      </defs>
+
+      <g filter="url(#pill-shadow)">
+        <rect x={left} y={top} width={w} height={h} rx={h / 2} fill="#fff" />
+        <path d={`M ${pointerX - 7 * s} ${pointerY} L ${pointerX} ${pointerY + dir * 8 * s} L ${pointerX + 7 * s} ${pointerY} Z`} fill="#fff" />
+      </g>
+
       {shown.map((p, i) => {
-        const { px, py } = pos(i);
         const [bg, fg] = toneFor(p.name);
+        const px = left + pad + ar + i * step;
+        const py = top + h / 2;
         return (
-          <g key={p.id} transform={`translate(${px} ${py})`}>
-            <g className="bloom-pop" style={{ animationDelay: `${i * 45}ms` }}>
-              <Link href={`/directory/${p.id}`} aria-label={`${p.name}, ${p.profession}, ${city}`} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}>
-                <circle r={r + 3 * s} fill="#fff" />
-                <circle r={r} fill={bg} />
-                <text textAnchor="middle" dy="0.35em" fontSize={r * 0.78} fontWeight={800} fill={fg} className="pointer-events-none">
-                  {initials(p.name)}
-                </text>
-              </Link>
-            </g>
+          <g key={p.id} transform={`translate(${px} ${py})`} style={{ isolation: "isolate" }}>
+            <Link
+              href={`/directory/${p.id}`}
+              aria-label={`${p.name}, ${p.profession}, ${city}`}
+              onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}
+            >
+              <circle r={ar + 2.2 * s} fill="#fff" />
+              <circle r={ar} fill={bg} />
+              <text textAnchor="middle" dy="0.35em" fontSize={ar * 0.8} fontWeight={800} fill={fg} className="pointer-events-none">
+                {initials(p.name)}
+              </text>
+            </Link>
           </g>
         );
       })}
-      {extra > 0 && (() => {
-        const { px, py } = pos(slots - 1);
-        return (
-          <g transform={`translate(${px} ${py})`}>
-            <g className="bloom-pop" style={{ animationDelay: `${(slots - 1) * 45}ms` }}>
-              <Link href={`/directory?q=${encodeURIComponent(city)}`} aria-label={`${extra} more alumni in ${city}`}>
-                <circle r={r + 3 * s} fill="#fff" />
-                <circle r={r} fill="#f3f7f4" stroke="#15734a" strokeWidth={1.2 * s} />
-                <text textAnchor="middle" dy="0.35em" fontSize={r * 0.72} fontWeight={800} fill="#0b4530" className="pointer-events-none">+{extra}</text>
-              </Link>
-            </g>
-          </g>
-        );
-      })()}
-      {hovered && hp && (
-        <g transform={`translate(${hp.px} ${hp.py - r - 10 * s})`} className="pointer-events-none">
+
+      {extra > 0 && (
+        <Link href={`/directory?q=${encodeURIComponent(city)}`} aria-label={`${extra} more alumni in ${city}`}>
+          <text
+            x={left + pad + pileW + 10 * s} y={top + h / 2} dy="0.36em"
+            fontSize={15 * s} fontWeight={800} fill="#0b4530"
+          >
+            +{extra}
+          </text>
+        </Link>
+      )}
+
+      {hovered && (
+        <g transform={`translate(${tipX} ${below ? top + h + 16 * s : top - 8 * s})`} className="pointer-events-none">
           <text textAnchor="middle" fontSize={12 * s} fontWeight={800} fill="#0d1f17" stroke="#fff" strokeWidth={4 * s} paintOrder="stroke">{hovered.name}</text>
           <text y={13 * s} textAnchor="middle" fontSize={10 * s} fontWeight={600} fill="#55645c" stroke="#fff" strokeWidth={3.5 * s} paintOrder="stroke">{hovered.profession}</text>
         </g>

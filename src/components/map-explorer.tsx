@@ -270,7 +270,7 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
               })}
               {sel && (
                 <g key={sel.city}>
-                  <Bloom x={sel.xy[0]} y={sel.xy[1]} people={sel.people} s={inv} city={sel.city} />
+                  <Bloom x={sel.xy[0]} y={sel.xy[1]} people={sel.people} s={inv} city={sel.city} nodeR={(5 + Math.sqrt(sel.people.length) * 3.2) * inv} />
                 </g>
               )}
             </g>

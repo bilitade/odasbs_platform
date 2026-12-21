@@ -19,8 +19,6 @@ const landPaths = land.features.map((f) => path(f) ?? "");
 
 export type NetworkPerson = BloomPerson & { city: string; country: string };
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-
 // Light visualization of the alumni network. Click a city to see its people as a ring of avatars.
 export function NetworkMap({ people }: { people: NetworkPerson[] }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -41,11 +39,6 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
   const home = cityCoords[HOME];
   const sel = cities.find((c) => c.city === selected) ?? null;
   const toggle = (city: string) => setSelected((s) => (s === city ? null : city));
-
-  // Keep the avatar ring inside the frame when the city sits near an edge.
-  const ringCenter = sel
-    ? { x: clamp(sel.xy[0], 70, W - 70), y: clamp(sel.xy[1], VIEW_Y + 70, VIEW_Y + VIEW_H - 70) }
-    : null;
 
   return (
     <figure>
@@ -92,13 +85,13 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
           );
         })}
 
-        {sel && ringCenter && (
-          <g key={sel.city}>
-            {(ringCenter.x !== sel.xy[0] || ringCenter.y !== sel.xy[1]) && (
-              <line x1={sel.xy[0]} y1={sel.xy[1]} x2={ringCenter.x} y2={ringCenter.y} stroke="#15734a" strokeOpacity={0.3} strokeDasharray="2 3" />
-            )}
-            <Bloom x={ringCenter.x} y={ringCenter.y} people={sel.people} city={sel.city} />
-          </g>
+        {sel && (
+          <Bloom
+            key={sel.city}
+            x={sel.xy[0]} y={sel.xy[1]} people={sel.people} city={sel.city}
+            nodeR={4.5 + Math.sqrt(sel.people.length) * 2.8}
+            bounds={[0, W]} below={sel.xy[1] < VIEW_Y + 70}
+          />
         )}
       </svg>
 
