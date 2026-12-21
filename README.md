@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ODASBS Alumni platform
 
-## Getting Started
+Next.js 16 · Postgres (Neon on Vercel) · Better Auth. Runs on Vercel Hobby with a free Neon database.
 
-First, run the development server:
+## Run locally
+    docker compose up --build        # app on :3000, Postgres on :5433
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Tables are created automatically on first request, and sample content is loaded once.
+Create an account at /sign-up, then promote it:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    DATABASE_URL=postgres://oda:oda@localhost:5433/oda_alumni npm run make-admin -- you@example.com
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How membership works
+1. Anyone can sign up (email + password, or Google when configured).
+2. They send their class year, campus and location from /account.
+3. An admin approves them at /admin/members and links them to an alumni record (or creates one).
+4. The member edits their own profile and decides whether they appear in the directory and map.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Admins also manage the directory, news, events and careers from /admin.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production
+Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_EMAILS` and (for Google) `GOOGLE_CLIENT_ID/SECRET`. See `.env.example`.

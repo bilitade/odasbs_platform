@@ -1,0 +1,40 @@
+import Link from "next/link";
+
+const MESSAGES: Record<string, [tone: "ok" | "err", text: string]> = {
+  saved: ["ok", "Saved."], deleted: ["ok", "Deleted."], approved: ["ok", "Member approved."], rejected: ["ok", "Application declined."],
+  reopened: ["ok", "Moved back to pending."], linked: ["ok", "Profile link updated."], promoted: ["ok", "Now an administrator."],
+  demoted: ["ok", "Administrator rights removed."], samples: ["ok", "Sample records removed."],
+  "no-application": ["err", "That person has not submitted their details yet, so a profile cannot be created. Link an existing record instead."],
+  taken: ["err", "That alumni record already belongs to another account."], "bad-link": ["err", "Choose a record to link."],
+  self: ["err", "You cannot do that to your own account."],
+};
+
+export function Flash({ msg }: { msg?: string | string[] }) {
+  const m = typeof msg === "string" ? MESSAGES[msg] : undefined;
+  if (!m) return null;
+  return (
+    <p role={m[0] === "err" ? "alert" : "status"} className={`mb-6 rounded-md p-3 text-sm font-semibold ${m[0] === "err" ? "bg-red-50 text-oro-red" : "bg-odaa-50 text-odaa-800"}`}>
+      {m[1]}
+    </p>
+  );
+}
+
+export function FormError({ show, children }: { show: boolean; children: React.ReactNode }) {
+  return show ? <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm font-semibold text-oro-red">{children}</p> : null;
+}
+
+export function ListHead({ title, sub, href, cta }: { title: string; sub?: string; href?: string; cta?: string }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 className="t-h3 text-odaa-900">{title}</h2>
+        {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
+      </div>
+      {href && <Link href={href} className="btn btn-primary !min-h-10 text-sm">{cta}</Link>}
+    </div>
+  );
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="panel p-8 text-center text-muted">{children}</p>;
+}

@@ -1,0 +1,109 @@
+import { getPool } from "./pool";
+import { alumni, events, jobs, news } from "./seed";
+
+// Creates every table on first use (idempotent, guarded by an advisory lock so concurrent cold starts
+// don't race), then loads the sample content once. Safe to run on every deploy.
+let ready: Promise<void> | null = null;
+export function ensureSchema() {
+  if (!process.env.DATABASE_URL) return Promise.resolve();
+  return (ready ??= run().catch((e) => { ready = null; throw e; }));
+}
+
+async function run() {
+  const c = await getPool().connect();
+  try {
+    await c.query("SELECT pg_advisory_lock(727001)");
+    for (const stmt of DDL) await c.query(stmt);
+    if (process.env.SEED_DEMO !== "0") await seedOnce(c);
+  } finally {
+    await c.query("SELECT pg_advisory_unlock(727001)").catch(() => {});
+    c.release();
+  }
+}
+
+const DDL = [
+  // Better Auth core tables
+  `CREATE TABLE IF NOT EXISTS "user" (
+    id text PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE,
+    "emailVerified" boolean NOT NULL DEFAULT false, image text,
+    "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(),
+    role text NOT NULL DEFAULT 'member', status text NOT NULL DEFAULT 'pending')`,
+  `CREATE TABLE IF NOT EXISTS session (
+    id text PRIMARY KEY, "expiresAt" timestamptz NOT NULL, token text NOT NULL UNIQUE,
+    "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(),
+    "ipAddress" text, "userAgent" text, "userId" text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE)`,
+  `CREATE INDEX IF NOT EXISTS session_user_idx ON session ("userId")`,
+  `CREATE TABLE IF NOT EXISTS account (
+    id text PRIMARY KEY, "accountId" text NOT NULL, "providerId" text NOT NULL,
+    "userId" text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+    "accessToken" text, "refreshToken" text, "idToken" text,
+    "accessTokenExpiresAt" timestamptz, "refreshTokenExpiresAt" timestamptz, scope text, password text,
+    "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS account_user_idx ON account ("userId")`,
+  `CREATE TABLE IF NOT EXISTS verification (
+    id text PRIMARY KEY, identifier text NOT NULL, value text NOT NULL, "expiresAt" timestamptz NOT NULL,
+    "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS "rateLimit" (id text PRIMARY KEY, key text NOT NULL, count integer NOT NULL, "lastRequest" bigint NOT NULL)`,
+
+  // Platform content
+  `CREATE TABLE IF NOT EXISTS alumni (
+    id serial PRIMARY KEY, name text NOT NULL, batch int NOT NULL, school text NOT NULL,
+    profession text NOT NULL, employer text NOT NULL, city text NOT NULL, country text NOT NULL,
+    field text NOT NULL, mentor boolean NOT NULL DEFAULT false, bio text NOT NULL DEFAULT '',
+    consent boolean NOT NULL DEFAULT false)`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS consent boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS user_id text UNIQUE REFERENCES "user"(id) ON DELETE SET NULL`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now()`,
+  `CREATE TABLE IF NOT EXISTS events (
+    id serial PRIMARY KEY, title text NOT NULL, date date NOT NULL, location text NOT NULL,
+    kind text NOT NULL, blurb text NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS jobs (
+    id serial PRIMARY KEY, title text NOT NULL, company text NOT NULL, location text NOT NULL,
+    type text NOT NULL, posted_by text NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS news (
+    id serial PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, date date NOT NULL,
+    category text NOT NULL, excerpt text NOT NULL, body text NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS members (
+    id serial PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, batch int NOT NULL,
+    school text NOT NULL, profession text, city text, country text, mentor boolean NOT NULL DEFAULT false,
+    consent boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now())`,
+  // What an applicant tells the committee so it can match them to an alumni record
+  `CREATE TABLE IF NOT EXISTS applications (
+    user_id text PRIMARY KEY REFERENCES "user"(id) ON DELETE CASCADE,
+    batch int NOT NULL, school text NOT NULL, country text NOT NULL, city text NOT NULL DEFAULT '',
+    profession text NOT NULL DEFAULT '', employer text NOT NULL DEFAULT '', field text NOT NULL DEFAULT 'Other',
+    note text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS meta (key text PRIMARY KEY, value text NOT NULL)`,
+];
+
+type Client = { query: (q: string, v?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }> };
+
+// Sample content goes in once. If a database from the earlier proof of concept is found (sample data,
+// no admin ever existed), it is replaced once so every record carries the new flags.
+async function seedOnce(c: Client) {
+  const done = await c.query(`SELECT 1 FROM meta WHERE key = 'demo_seeded'`);
+  if (done.rows.length) return;
+  await c.query(`TRUNCATE alumni, events, jobs, news RESTART IDENTITY`);
+  for (const a of alumni)
+    await c.query(
+      `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,mentor,bio,consent,demo)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true)`,
+      [a.name, a.batch, a.school, a.profession, a.employer, a.city, a.country, a.field, a.mentor, a.bio, a.consent ?? true],
+    );
+  for (const e of events)
+    await c.query(`INSERT INTO events (title,date,location,kind,blurb) VALUES ($1,$2,$3,$4,$5)`, [e.title, e.date, e.location, e.kind, e.blurb]);
+  for (const j of jobs)
+    await c.query(`INSERT INTO jobs (title,company,location,type,posted_by) VALUES ($1,$2,$3,$4,$5)`, [j.title, j.company, j.location, j.type, j.posted_by]);
+  for (const n of news)
+    await c.query(`INSERT INTO news (slug,title,date,category,excerpt,body) VALUES ($1,$2,$3,$4,$5,$6)`, [n.slug, n.title, n.date, n.category, n.excerpt, n.body]);
+  await c.query(`INSERT INTO meta (key, value) VALUES ('demo_seeded', now()::text)`);
+}
+
+// Developer tool: wipe content and reload the sample data (never touches accounts).
+export async function resetDemo() {
+  await ensureSchema();
+  await getPool().query(`DELETE FROM meta WHERE key = 'demo_seeded'`);
+  ready = null;
+  await ensureSchema();
+}

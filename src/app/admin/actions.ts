@@ -1,0 +1,226 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { PoolClient } from "pg";
+import { getPool } from "@/lib/pool";
+import { requireAdmin } from "@/lib/viewer";
+import { isCountry } from "@/lib/countries";
+import { bool, int, slugify, str, validBatch, EVENT_KINDS, FIELDS, JOB_TYPES, NEWS_CATEGORIES, SCHOOLS } from "@/lib/form";
+
+const inList = (l: readonly string[], v: string) => l.includes(v);
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+const publicPaths = (...p: string[]) => ["/", ...p].forEach((x) => revalidatePath(x));
+
+async function tx<T>(fn: (c: PoolClient) => Promise<T>) {
+  const c = await getPool().connect();
+  try {
+    await c.query("BEGIN");
+    const r = await fn(c);
+    await c.query("COMMIT");
+    return r;
+  } catch (e) {
+    await c.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+/* ───────────── Members ───────────── */
+
+// link: "none" | "new" (create from the application) | an alumni id
+async function applyLink(c: PoolClient, userId: string, link: string) {
+  await c.query(`UPDATE alumni SET user_id = NULL WHERE user_id = $1`, [userId]);
+  if (link === "none" || !link) return null;
+  if (link === "new") {
+    const u = (await c.query(`SELECT name FROM "user" WHERE id = $1`, [userId])).rows[0];
+    const a = (await c.query(`SELECT * FROM applications WHERE user_id = $1`, [userId])).rows[0];
+    if (!u || !a) return "no-application";
+    await c.query(
+      `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,mentor,bio,consent,user_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,false,'',false,$9)`,
+      [u.name, a.batch, a.school, a.profession || "Alumnus", a.employer, a.city, a.country, a.field, userId],
+    );
+    return null;
+  }
+  const id = Number(link);
+  if (!Number.isInteger(id)) return "bad-link";
+  const r = await c.query(`UPDATE alumni SET user_id = $1, updated_at = now() WHERE id = $2 AND user_id IS NULL`, [userId, id]);
+  return r.rowCount ? null : "taken";
+}
+
+export async function approveMember(fd: FormData) {
+  await requireAdmin();
+  const userId = str(fd, "userId");
+  const err = await tx(async (c) => {
+    const e = await applyLink(c, userId, str(fd, "link"));
+    if (e) throw Object.assign(new Error(e), { soft: e });
+    await c.query(`UPDATE "user" SET status = 'approved', "updatedAt" = now() WHERE id = $1`, [userId]);
+    return null;
+  }).catch((e) => (e.soft as string) ?? Promise.reject(e));
+  publicPaths("/admin/members", "/account");
+  redirect(`/admin/members?status=pending&msg=${err ?? "approved"}`);
+}
+
+export async function rejectMember(fd: FormData) {
+  await requireAdmin();
+  await getPool().query(`UPDATE "user" SET status = 'rejected', "updatedAt" = now() WHERE id = $1 AND role <> 'admin'`, [str(fd, "userId")]);
+  revalidatePath("/admin/members");
+  redirect("/admin/members?status=pending&msg=rejected");
+}
+
+export async function reopenMember(fd: FormData) {
+  await requireAdmin();
+  await getPool().query(`UPDATE "user" SET status = 'pending', "updatedAt" = now() WHERE id = $1 AND role <> 'admin'`, [str(fd, "userId")]);
+  revalidatePath("/admin/members");
+  redirect(`/admin/members?status=${str(fd, "back") || "pending"}&msg=reopened`);
+}
+
+export async function relinkMember(fd: FormData) {
+  await requireAdmin();
+  const userId = str(fd, "userId");
+  const err = await tx((c) => applyLink(c, userId, str(fd, "link")));
+  publicPaths("/admin/members", "/admin/directory", "/directory", "/account");
+  redirect(`/admin/members?status=approved&msg=${err ?? "linked"}`);
+}
+
+export async function setRole(fd: FormData) {
+  const me = await requireAdmin();
+  const userId = str(fd, "userId");
+  const role = str(fd, "role") === "admin" ? "admin" : "member";
+  if (userId === me.id) redirect("/admin/members?status=approved&msg=self");
+  await getPool().query(`UPDATE "user" SET role = $2, status = CASE WHEN $2 = 'admin' THEN 'approved' ELSE status END WHERE id = $1`, [userId, role]);
+  revalidatePath("/admin/members");
+  redirect(`/admin/members?status=approved&msg=${role === "admin" ? "promoted" : "demoted"}`);
+}
+
+export async function deleteMember(fd: FormData) {
+  const me = await requireAdmin();
+  const userId = str(fd, "userId");
+  if (userId === me.id) redirect("/admin/members?msg=self");
+  await getPool().query(`DELETE FROM "user" WHERE id = $1`, [userId]);
+  publicPaths("/admin/members", "/admin/directory", "/directory");
+  redirect(`/admin/members?status=${str(fd, "back") || "pending"}&msg=deleted`);
+}
+
+/* ───────────── Directory ───────────── */
+
+export async function saveAlumnus(fd: FormData) {
+  await requireAdmin();
+  const id = int(fd, "id");
+  const f = {
+    name: str(fd, "name", 120), batch: int(fd, "batch"), school: str(fd, "school"), profession: str(fd, "profession", 120),
+    employer: str(fd, "employer", 120), city: str(fd, "city", 80), country: str(fd, "country"), field: str(fd, "field"),
+    bio: str(fd, "bio", 600), mentor: bool(fd, "mentor"), consent: bool(fd, "consent"), user: str(fd, "user"),
+  };
+  const back = id ? `/admin/directory/${id}` : "/admin/directory/new";
+  if (!f.name || !validBatch(f.batch) || !inList(SCHOOLS, f.school) || !isCountry(f.country) || !f.profession) redirect(`${back}?e=1`);
+  if (!f.field) f.field = "Other";
+  const user = f.user || null;
+  try {
+    if (id) {
+      await getPool().query(
+        `UPDATE alumni SET name=$2,batch=$3,school=$4,profession=$5,employer=$6,city=$7,country=$8,field=$9,bio=$10,mentor=$11,consent=$12,user_id=$13,updated_at=now() WHERE id=$1`,
+        [id, f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user],
+      );
+    } else {
+      await getPool().query(
+        `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,bio,mentor,consent,user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        [f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user],
+      );
+    }
+  } catch (e) {
+    if (["23505", "23503"].includes((e as { code?: string }).code ?? "")) redirect(`${back}?e=linked`); // that account already has a profile
+    throw e;
+  }
+  publicPaths("/admin/directory", "/directory", "/map", "/account");
+  redirect("/admin/directory?msg=saved");
+}
+
+export async function deleteAlumnus(fd: FormData) {
+  await requireAdmin();
+  await getPool().query(`DELETE FROM alumni WHERE id = $1`, [int(fd, "id")]);
+  publicPaths("/admin/directory", "/directory", "/map", "/account");
+  redirect("/admin/directory?msg=deleted");
+}
+
+export async function removeSampleAlumni() {
+  await requireAdmin();
+  await getPool().query(`DELETE FROM alumni WHERE demo = true AND user_id IS NULL`);
+  publicPaths("/admin/directory", "/directory", "/map");
+  redirect("/admin/directory?msg=samples");
+}
+
+/* ───────────── News ───────────── */
+
+export async function saveNews(fd: FormData) {
+  await requireAdmin();
+  const id = int(fd, "id");
+  const title = str(fd, "title", 160), date = str(fd, "date"), category = str(fd, "category");
+  const excerpt = str(fd, "excerpt", 300), body = str(fd, "body", 20000);
+  const back = id ? `/admin/news/${id}` : "/admin/news/new";
+  if (!title || !isDate(date) || !inList(NEWS_CATEGORIES, category) || !excerpt || !body) redirect(`${back}?e=1`);
+  if (id) {
+    await getPool().query(`UPDATE news SET title=$2,date=$3,category=$4,excerpt=$5,body=$6 WHERE id=$1`, [id, title, date, category, excerpt, body]);
+  } else {
+    const base = slugify(title);
+    let slug = base;
+    for (let n = 2; (await getPool().query(`SELECT 1 FROM news WHERE slug = $1`, [slug])).rowCount; n++) slug = `${base}-${n}`;
+    await getPool().query(`INSERT INTO news (slug,title,date,category,excerpt,body) VALUES ($1,$2,$3,$4,$5,$6)`, [slug, title, date, category, excerpt, body]);
+  }
+  publicPaths("/admin/news", "/news");
+  redirect("/admin/news?msg=saved");
+}
+
+export async function deleteNews(fd: FormData) {
+  await requireAdmin();
+  await getPool().query(`DELETE FROM news WHERE id = $1`, [int(fd, "id")]);
+  publicPaths("/admin/news", "/news");
+  redirect("/admin/news?msg=deleted");
+}
+
+/* ───────────── Events ───────────── */
+
+export async function saveEvent(fd: FormData) {
+  await requireAdmin();
+  const id = int(fd, "id");
+  const title = str(fd, "title", 160), date = str(fd, "date"), location = str(fd, "location", 160);
+  const kind = str(fd, "kind"), blurb = str(fd, "blurb", 600);
+  const back = id ? `/admin/events/${id}` : "/admin/events/new";
+  if (!title || !isDate(date) || !location || !inList(EVENT_KINDS, kind) || !blurb) redirect(`${back}?e=1`);
+  if (id) await getPool().query(`UPDATE events SET title=$2,date=$3,location=$4,kind=$5,blurb=$6 WHERE id=$1`, [id, title, date, location, kind, blurb]);
+  else await getPool().query(`INSERT INTO events (title,date,location,kind,blurb) VALUES ($1,$2,$3,$4,$5)`, [title, date, location, kind, blurb]);
+  publicPaths("/admin/events", "/events");
+  redirect("/admin/events?msg=saved");
+}
+
+export async function deleteEvent(fd: FormData) {
+  await requireAdmin();
+  await getPool().query(`DELETE FROM events WHERE id = $1`, [int(fd, "id")]);
+  publicPaths("/admin/events", "/events");
+  redirect("/admin/events?msg=deleted");
+}
+
+/* ───────────── Careers ───────────── */
+
+export async function saveJob(fd: FormData) {
+  await requireAdmin();
+  const id = int(fd, "id");
+  const title = str(fd, "title", 160), company = str(fd, "company", 120), location = str(fd, "location", 120);
+  const type = str(fd, "type"), posted = str(fd, "posted_by", 120);
+  const back = id ? `/admin/jobs/${id}` : "/admin/jobs/new";
+  if (!title || !company || !location || !inList(JOB_TYPES, type) || !posted) redirect(`${back}?e=1`);
+  if (id) await getPool().query(`UPDATE jobs SET title=$2,company=$3,location=$4,type=$5,posted_by=$6 WHERE id=$1`, [id, title, company, location, type, posted]);
+  else await getPool().query(`INSERT INTO jobs (title,company,location,type,posted_by) VALUES ($1,$2,$3,$4,$5)`, [title, company, location, type, posted]);
+  publicPaths("/admin/jobs", "/jobs");
+  redirect("/admin/jobs?msg=saved");
+}
+
+export async function deleteJob(fd: FormData) {
+  await requireAdmin();
+  await getPool().query(`DELETE FROM jobs WHERE id = $1`, [int(fd, "id")]);
+  publicPaths("/admin/jobs", "/jobs");
+  redirect("/admin/jobs?msg=deleted");
+}

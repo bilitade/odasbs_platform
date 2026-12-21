@@ -28,6 +28,7 @@ export function Footer() {
           <p className="t-eyebrow !text-oro-gold">Get involved</p>
           <ul className="mt-4 space-y-3 text-sm">
             <li><Link href="/join" className="text-white/75 hover:text-white">Join the network</Link></li>
+            <li><Link href="/sign-in" className="text-white/75 hover:text-white">Sign in</Link></li>
             <li><Link href="/volunteer" className="text-white/75 hover:text-white">Volunteer</Link></li>
             <li><Link href="/jobs" className="text-white/75 hover:text-white">Post an opportunity</Link></li>
           </ul>

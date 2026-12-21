@@ -1,116 +1,50 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { PageHead } from "@/components/chrome";
-import { addMember } from "@/lib/db";
-import { countries, isCountry } from "@/lib/countries";
+import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Join the network" };
 
-async function register(fd: FormData) {
-  "use server";
-  const s = (k: string) => String(fd.get(k) ?? "").trim();
-  const email = s("email");
-  if (!s("name") || !/^\S+@\S+\.\S+$/.test(email) || !isCountry(s("country"))) redirect("/join?status=invalid");
-  const r = await addMember({
-    name: s("name"), email, batch: Number(s("batch")) || 0, school: s("school"),
-    profession: s("profession"), city: s("city"), country: s("country"),
-    mentor: fd.get("mentor") === "on", consent: fd.get("consent") === "on",
-  });
-  redirect(r.ok ? "/join?status=ok" : "/join?status=error");
-}
-
-const perks = [
-  "Find classmates in the directory",
-  "Appear on the world map, only if you choose to",
-  "Volunteer: mentor, tutor, speak or lead a city chapter",
-  "News, reunions and meetups",
+const steps = [
+  { n: "1", t: "Create an account", d: "Use your Google account or an email and password. It takes a minute." },
+  { n: "2", t: "Tell us about your time at ODASBS", d: "Your class year, campus and where you are now, so the committee can recognise you." },
+  { n: "3", t: "The committee approves you", d: "Every member is checked against the school's graduate records before joining." },
+  { n: "4", t: "You choose your visibility", d: "Appear in the directory and on the map only if you want to, and change your mind any time." },
 ];
 
-export default async function Join({ searchParams }: PageProps<"/join">) {
-  const { status } = await searchParams;
-  const done = status === "ok";
-
+export default async function Join() {
+  const v = await getViewer();
   return (
     <>
-      <PageHead eyebrow="Join" title="Join the ODASBS network" sub="Free for every graduate. Profiles are verified by the alumni committee." />
-      <div className="wrap grid gap-12 py-10 md:py-16 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-        <div>
-          <h2 className="t-h3 text-odaa-900">What you get</h2>
-          <ul className="mt-5 space-y-4">
-            {perks.map((p) => (
-              <li key={p} className="flex gap-3">
-                <svg className="mt-1 h-5 w-5 shrink-0 text-odaa-600" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M4 10.5l4 4 8-9" />
-                </svg>
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 text-sm text-muted">Your email is never shown publicly.</p>
-        </div>
-
-        {done ? (
-          <div role="status" className="panel self-start p-8">
-            <h2 className="t-h2 text-odaa-900">You are on the list.</h2>
-            <p className="t-lead mt-3">We will verify your graduation and email you when your profile is live.</p>
-          </div>
-        ) : (
-          <form action={register} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
-            {(status === "invalid" || status === "error") && (
-              <p role="alert" className="rounded-md bg-red-50 p-3 text-sm font-semibold text-oro-red sm:col-span-2">
-                {status === "invalid" ? "Please enter your name, a valid email address and choose your country." : "Something went wrong. Please try again."}
-              </p>
+      <PageHead eyebrow="Join" title="Join the ODASBS network" sub="Free for every graduate. Every profile is verified by the alumni committee." />
+      <div className="wrap grid gap-12 py-12 md:py-16 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <ol className="space-y-8">
+          {steps.map((s) => (
+            <li key={s.n} className="flex gap-5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-odaa-800 text-sm font-bold text-white">{s.n}</span>
+              <div>
+                <h2 className="t-h3 text-odaa-900">{s.t}</h2>
+                <p className="mt-1 text-muted">{s.d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside className="panel self-start p-6 sm:p-8">
+          <h2 className="t-h3 text-odaa-900">{v ? "You already have an account" : "Ready when you are"}</h2>
+          <p className="mt-2 text-sm text-muted">
+            Your email is never shown publicly. Only name, profession, employer, city and class year can be shared, and only with your consent.
+          </p>
+          <div className="mt-6 flex flex-col gap-3">
+            {v ? (
+              <Link href="/account" className="btn btn-primary">Go to my account</Link>
+            ) : (
+              <>
+                <Link href="/sign-up" className="btn btn-primary">Create an account</Link>
+                <Link href="/sign-in" className="btn btn-secondary">I already have one</Link>
+              </>
             )}
-            <div>
-              <label className="label" htmlFor="name">Full name</label>
-              <input id="name" name="name" required autoComplete="name" className="field" />
-            </div>
-            <div>
-              <label className="label" htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" required autoComplete="email" className="field" />
-            </div>
-            <div>
-              <label className="label" htmlFor="batch">Year you finished Grade 12</label>
-              <input id="batch" name="batch" type="number" inputMode="numeric" min={1995} max={2030} placeholder="e.g. 2014" className="field" />
-            </div>
-            <div>
-              <label className="label" htmlFor="school">Campus</label>
-              <select id="school" name="school" className="field"><option>Adama</option><option>Bishoftu</option></select>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="label" htmlFor="profession">What do you do?</label>
-              <input id="profession" name="profession" placeholder="Profession or field of study" className="field" />
-            </div>
-            <div>
-              <label className="label" htmlFor="city">City</label>
-              <input id="city" name="city" autoComplete="address-level2" className="field" />
-            </div>
-            <div>
-              <label className="label" htmlFor="country">Country</label>
-              <select id="country" name="country" required autoComplete="country-name" defaultValue="" className="field">
-                <option value="" disabled>Select your country</option>
-                {countries.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-
-            <fieldset className="space-y-2 rounded-md bg-odaa-50 p-4 sm:col-span-2">
-              <legend className="sr-only">Visibility and volunteering</legend>
-              <label className="flex gap-3 text-sm">
-                <input type="checkbox" name="consent" className="mt-0.5 h-5 w-5 shrink-0 accent-odaa-700" />
-                <span>
-                  <b>Show me in the directory and on the alumni map.</b>
-                  <span className="block text-muted">Your name, profession, employer, city and class year become visible to other members. Your email stays private. You can withdraw at any time.</span>
-                </span>
-              </label>
-              <label className="flex gap-3 pt-2 text-sm">
-                <input type="checkbox" name="mentor" className="mt-0.5 h-5 w-5 shrink-0 accent-odaa-700" />
-                <span><b>I would like to volunteer as a mentor.</b></span>
-              </label>
-            </fieldset>
-
-            <button className="btn btn-primary sm:col-span-2">Register</button>
-          </form>
-        )}
+          </div>
+        </aside>
       </div>
     </>
   );

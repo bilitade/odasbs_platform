@@ -1,0 +1,12 @@
+export const str = (fd: FormData, k: string, max = 500) => String(fd.get(k) ?? "").trim().slice(0, max);
+export const int = (fd: FormData, k: string) => { const n = parseInt(String(fd.get(k) ?? ""), 10); return Number.isFinite(n) ? n : 0; };
+export const bool = (fd: FormData, k: string) => fd.get(k) === "on";
+export const slugify = (s: string) =>
+  s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "post";
+
+export const SCHOOLS = ["Adama", "Bishoftu"] as const;
+export const FIELDS = ["Agriculture", "Business", "Design", "Development", "Education", "Engineering", "Law", "Media", "Medicine", "Public Service", "Technology", "Other"] as const;
+export const EVENT_KINDS = ["Reunion", "Meetup", "Career", "Service", "Webinar", "Other"] as const;
+export const JOB_TYPES = ["Full-time", "Part-time", "Graduate program", "Internship", "Scholarship", "Volunteer", "Contract"] as const;
+export const NEWS_CATEGORIES = ["Announcement", "Community", "Events", "Spotlight", "Volunteering"] as const;
+export const validBatch = (n: number) => n >= 1990 && n <= new Date().getFullYear() + 1;

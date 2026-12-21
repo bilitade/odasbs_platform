@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { Brand } from "./logo";
 import { navLinks } from "./links";
 
-export function Nav() {
+export type NavViewer = { name: string; admin: boolean } | null;
+
+export function Nav({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -46,9 +48,17 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/join" className="btn btn-primary !min-h-10 !px-4 text-sm max-sm:hidden">
-            Join the network
-          </Link>
+          {viewer ? (
+            <>
+              {viewer.admin && <Link href="/admin" className="hidden px-2 text-sm font-semibold text-ink/75 hover:text-odaa-600 sm:block">Admin</Link>}
+              <Link href="/account" className="btn btn-secondary !min-h-10 !px-4 text-sm max-sm:hidden">My account</Link>
+            </>
+          ) : (
+            <>
+              <Link href="/sign-in" className="hidden px-2 text-sm font-semibold text-ink/75 hover:text-odaa-600 sm:block">Sign in</Link>
+              <Link href="/sign-up" className="btn btn-primary !min-h-10 !px-4 text-sm max-sm:hidden">Join the network</Link>
+            </>
+          )}
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line lg:hidden"
@@ -77,7 +87,17 @@ export function Nav() {
                 {l.label}
               </Link>
             ))}
-            <Link href="/join" className="btn btn-primary mt-6">Join the network</Link>
+            {viewer ? (
+              <>
+                {viewer.admin && <Link href="/admin" className="border-b border-line py-4 text-xl font-bold text-odaa-900">Admin</Link>}
+                <Link href="/account" className="btn btn-primary mt-6">My account</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/sign-in" className="border-b border-line py-4 text-xl font-bold text-odaa-900">Sign in</Link>
+                <Link href="/sign-up" className="btn btn-primary mt-6">Join the network</Link>
+              </>
+            )}
           </nav>
         </div>
       )}

@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "tsx scripts/seed.ts",
+    "make-admin": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
+    "better-auth": "^1.7.31",
     "d3-geo": "^3.1.2",
     "next": "16.5.3",
     "pg": "^8.23.1",

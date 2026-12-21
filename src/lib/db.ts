@@ -96,15 +96,3 @@ export async function getNewsItem(slug: string): Promise<News | null> {
   const rows = (await sql`SELECT * FROM news WHERE slug = ${slug}`) as News[];
   return rows[0] ?? null;
 }
-
-export async function addMember(m: {
-  name: string; email: string; batch: number; school: string;
-  profession: string; city: string; country: string; mentor: boolean; consent: boolean;
-}) {
-  if (!hasDb()) return { ok: false as const, reason: "no-db" };
-  await sql`
-    INSERT INTO members (name, email, batch, school, profession, city, country, mentor, consent)
-    VALUES (${m.name}, ${m.email}, ${m.batch}, ${m.school}, ${m.profession}, ${m.city}, ${m.country}, ${m.mentor}, ${m.consent})
-    ON CONFLICT (email) DO NOTHING`;
-  return { ok: true as const };
-}
