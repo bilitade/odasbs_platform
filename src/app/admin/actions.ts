@@ -223,6 +223,20 @@ export async function deleteJob(fd: FormData) {
   redirect("/admin/opportunities?msg=deleted");
 }
 
+/* ───────────── Sample content ───────────── */
+
+export async function removeSampleContent() {
+  await requireAdmin();
+  await tx(async (c) => {
+    await c.query(`DELETE FROM alumni WHERE demo = true AND user_id IS NULL`);
+    await c.query(`DELETE FROM events WHERE demo = true`);
+    await c.query(`DELETE FROM jobs WHERE demo = true`);
+    await c.query(`DELETE FROM news WHERE demo = true`);
+  });
+  publicPaths("/admin", "/admin/directory", "/admin/news", "/admin/events", "/admin/opportunities", "/directory", "/news", "/events", "/opportunities", "/map");
+  redirect("/admin?msg=samples");
+}
+
 /* ───────────── Bulk actions ───────────── */
 
 const idList = (fd: FormData) => fd.getAll("ids").map((v) => String(v)).filter(Boolean).slice(0, 500);

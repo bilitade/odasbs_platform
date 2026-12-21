@@ -18,7 +18,8 @@ async function run() {
     await c.query("SET LOCAL lock_timeout = '20s'");
     await c.query("SELECT pg_advisory_xact_lock(727002)");
     for (const stmt of DDL) await c.query(stmt);
-    if (process.env.SEED_DEMO !== "0") { await seedOnce(c); await fixSampleYears(c); }
+    await c.query(`ALTER TABLE news ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false`);
+    if (process.env.SEED_DEMO !== "0") { await seedOnce(c); await fixSampleYears(c); await markSampleContent(c); }
     await c.query("COMMIT");
   } catch (e) {
     await c.query("ROLLBACK").catch(() => {});
@@ -73,6 +74,8 @@ const DDL = [
   `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS contact_email text NOT NULL DEFAULT ''`,
   `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS linkedin text NOT NULL DEFAULT ''`,
   `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT ''`,
+  `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE events ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false`,
   `CREATE TABLE IF NOT EXISTS news (
     id serial PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, date date NOT NULL,
     category text NOT NULL, excerpt text NOT NULL, body text NOT NULL)`,
@@ -104,12 +107,23 @@ async function seedOnce(c: Client) {
       [a.name, a.batch, a.school, a.profession, a.employer, a.city, a.country, a.field, a.mentor, a.bio, a.consent ?? true],
     );
   for (const e of events)
-    await c.query(`INSERT INTO events (title,date,location,kind,blurb) VALUES ($1,$2,$3,$4,$5)`, [e.title, e.date, e.location, e.kind, e.blurb]);
+    await c.query(`INSERT INTO events (title,date,location,kind,blurb,demo) VALUES ($1,$2,$3,$4,$5,true)`, [e.title, e.date, e.location, e.kind, e.blurb]);
   for (const j of jobs)
-    await c.query(`INSERT INTO jobs (title,company,location,type,posted_by,link,deadline) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [j.title, j.company, j.location, j.type, j.posted_by, j.link ?? "", j.deadline ?? null]);
+    await c.query(`INSERT INTO jobs (title,company,location,type,posted_by,link,deadline,demo) VALUES ($1,$2,$3,$4,$5,$6,$7,true)`, [j.title, j.company, j.location, j.type, j.posted_by, j.link ?? "", j.deadline ?? null]);
   for (const n of news)
-    await c.query(`INSERT INTO news (slug,title,date,category,excerpt,body) VALUES ($1,$2,$3,$4,$5,$6)`, [n.slug, n.title, n.date, n.category, n.excerpt, n.body]);
+    await c.query(`INSERT INTO news (slug,title,date,category,excerpt,body,demo) VALUES ($1,$2,$3,$4,$5,$6,true)`, [n.slug, n.title, n.date, n.category, n.excerpt, n.body]);
   await c.query(`INSERT INTO meta (key, value) VALUES ('demo_seeded', now()::text)`);
+}
+
+// Events, news and opportunities from the original sample content get the sample flag once, matched by title,
+// so anything an admin wrote themselves is never touched by "Remove sample content".
+async function markSampleContent(c: Client) {
+  const done = await c.query(`SELECT 1 FROM meta WHERE key = 'sample_flags_v1'`);
+  if (done.rows.length) return;
+  await c.query(`UPDATE events SET demo = true WHERE title = ANY($1::text[])`, [events.map((e) => e.title)]);
+  await c.query(`UPDATE jobs SET demo = true WHERE title = ANY($1::text[])`, [jobs.map((j) => j.title)]);
+  await c.query(`UPDATE news SET demo = true WHERE slug = ANY($1::text[])`, [news.map((n) => n.slug)]);
+  await c.query(`INSERT INTO meta (key, value) VALUES ('sample_flags_v1', now()::text)`);
 }
 
 // ODASBS opened in 2014, so earlier sample class years were impossible. Remap them once (sample rows only).
