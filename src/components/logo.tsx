@@ -1,10 +1,14 @@
-// Placeholder mark (Odaa tree). Replace with the official ODA logo when available.
+// Interim ODASBS mark: a ring (the network), a gold dot (a graduate out in the world) and a sprout (growth).
+// Replace with the official ODA logo when available.
 export function OdaaMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden>
-      <rect width="48" height="48" rx="9" fill="#0b4530" />
-      <path d="M22.5 40V28h3v12z" fill="#d9a21f" />
-      <path d="M24 8c-6 0-11 4-11 9.5 0 1 .2 2 .5 2.8C10.6 21.6 9 24 9 26.5 9 30 12 32 15.5 32c1.600 0 3-.4 4.200-1.200.9.5 2.400.8 4.300.8s3.400-.3 4.300-.8c1.200.8 2.600 1.200 4.200 1.200 3.500 0 6.500-2 6.500-5.500 0-2.500-1.600-4.900-4.500-6.700.3-.8.5-1.800.5-2.800C35 12 30 8 24 8z" fill="#3aa876" />
+  <defs><linearGradient id="odaa-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a3c"/><stop offset="1" stop-color="#083524"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#odaa-g)" />
+  <path d="M33.5 14.6A13 13 0 1 0 37 24" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" />
+  <circle cx="35.3" cy="13" r="3.4" fill="#e3ab2a" />
+  <path d="M24 31v-7" stroke="#7fd8ab" strokeWidth="2.6" strokeLinecap="round" />
+  <path d="M24 24c0-3.6 2.4-5.6 5.4-5.6 0 3.2-2.2 5.6-5.4 5.6zM24 26.6c0-3-2-4.6-4.6-4.6 0 2.7 1.9 4.6 4.6 4.6z" fill="#7fd8ab" />
     </svg>
   );
 }
