@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Brand } from "./logo";
+import { navLinks } from "./links";
+
+export function Nav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+      <div className="wrap flex h-16 items-center justify-between">
+        <Link href="/" aria-label="ODASBS Alumni home">
+          <Brand />
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+          {navLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`relative py-5 text-sm font-semibold transition-colors hover:text-odaa-600 ${
+                isActive(l.href) ? "text-odaa-800 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-oro-gold" : "text-ink/75"
+              }`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link href="/join" className="btn btn-primary !min-h-10 !px-4 text-sm max-sm:hidden">
+            Join the network
+          </Link>
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line lg:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {open ? <path d="M4 4l12 12M16 4L4 16" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-white lg:hidden">
+          <nav aria-label="Mobile" className="wrap flex flex-col py-4">
+            {navLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={isActive(l.href) ? "page" : undefined}
+                className={`border-b border-line py-4 text-xl font-bold ${isActive(l.href) ? "text-odaa-600" : "text-odaa-900"}`}
+              >
+                {l.label}
+              </Link>
+            ))}
+            <Link href="/join" className="btn btn-primary mt-6">Join the network</Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
