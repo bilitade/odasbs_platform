@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PageHead } from "@/components/chrome";
 import { addMember } from "@/lib/db";
+import { countries, isCountry } from "@/lib/countries";
 
 export const metadata: Metadata = { title: "Join the network" };
 
@@ -9,7 +10,7 @@ async function register(fd: FormData) {
   "use server";
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const email = s("email");
-  if (!s("name") || !/^\S+@\S+\.\S+$/.test(email)) redirect("/join?status=invalid");
+  if (!s("name") || !/^\S+@\S+\.\S+$/.test(email) || !isCountry(s("country"))) redirect("/join?status=invalid");
   const r = await addMember({
     name: s("name"), email, batch: Number(s("batch")) || 0, school: s("school"),
     profession: s("profession"), city: s("city"), country: s("country"),
@@ -57,7 +58,7 @@ export default async function Join({ searchParams }: PageProps<"/join">) {
           <form action={register} className="panel grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
             {(status === "invalid" || status === "error") && (
               <p role="alert" className="rounded-md bg-red-50 p-3 text-sm font-semibold text-oro-red sm:col-span-2">
-                {status === "invalid" ? "Please enter your name and a valid email address." : "Something went wrong. Please try again."}
+                {status === "invalid" ? "Please enter your name, a valid email address and choose your country." : "Something went wrong. Please try again."}
               </p>
             )}
             <div>
@@ -86,7 +87,10 @@ export default async function Join({ searchParams }: PageProps<"/join">) {
             </div>
             <div>
               <label className="label" htmlFor="country">Country</label>
-              <input id="country" name="country" autoComplete="country-name" className="field" />
+              <select id="country" name="country" required autoComplete="country-name" defaultValue="" className="field">
+                <option value="" disabled>Select your country</option>
+                {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
             </div>
 
             <fieldset className="space-y-2 rounded-md bg-odaa-50 p-4 sm:col-span-2">
