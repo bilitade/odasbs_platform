@@ -27,48 +27,44 @@ export default async function Home() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-background">
-        {/* Photo: full-bleed on phones (under a wash), right 60% on larger screens so both girls stay clear of the headline */}
-        <div className="absolute inset-x-0 bottom-0 -z-20 h-72 overflow-hidden sm:h-96 lg:inset-y-0 lg:left-[40%] lg:h-auto">
+      {/* Hero: same container as every other section; photo is a framed image, not a backdrop */}
+      <section className="wrap grid items-center gap-10 pb-14 pt-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:pb-20 lg:pt-16">
+        <div>
+          <p className="t-eyebrow">ODA Special Boarding School · Grades 9–12</p>
+          <h1 className="mt-5 text-[clamp(2.5rem,1.4rem+3.6vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-odaa-900">Once ODASBS, always ODASBS.</h1>
+          <p className="t-lead mt-6 max-w-lg">
+            1,500 graduates in {countries} countries, held together by the same four years. Join the network and find your class again.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href="/join" className="btn btn-primary">Join the network</Link>
+            <Link href="/directory" className="btn btn-secondary">Browse the directory</Link>
+          </div>
+          <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
+            {[
+              [alumni.length.toLocaleString(), "Alumni members"],
+              [String(countries), "Countries"],
+              ["2", "Campuses"],
+            ].map(([n, l]) => (
+              <div key={l}>
+                <dt className="sr-only">{l}</dt>
+                <dd className="text-2xl font-extrabold tracking-tight text-odaa-900 md:text-3xl">{n}</dd>
+                <dd className="text-xs text-muted md:text-sm">{l}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <figure className="relative aspect-[4/3.2] overflow-hidden rounded-[10px] border border-line bg-odaa-50 lg:aspect-[5/5.2]">
           <Image
             src="/images/hero.jpg"
             alt="ODASBS students in their green uniforms lining the path to welcome two classmates carrying flowers"
             fill
             priority
             unoptimized
-            sizes="100vw"
+            sizes="(min-width: 1024px) 40vw, 100vw"
             className="object-cover object-[50%_35%]"
           />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-background via-background/25 to-transparent lg:hidden" />
-          <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-background from-0% via-background/55 via-30% to-transparent to-100% lg:block" />
-        </div>
-
-        <div className="wrap flex flex-col justify-end pb-[19rem] sm:pb-[25rem] pt-16 lg:min-h-[40rem] lg:pt-32 lg:pb-14">
-          <p className="t-eyebrow">ODA Special Boarding School · Grades 9–12</p>
-          <h1 className="t-display mt-6 max-w-[12ch] text-odaa-900">Once ODASBS, always ODASBS.</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80 lg:text-xl">
-            1,500 graduates in {countries} countries, held together by the same four years. Join the network and find your class again.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/join" className="btn btn-primary">Join the network</Link>
-            <Link href="/directory" className="btn btn-secondary bg-surface/80 backdrop-blur-sm">Browse the directory</Link>
-          </div>
-
-          <dl className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-line pt-6">
-            {[
-              [alumni.length.toLocaleString(), "alumni on the map"],
-              [String(countries), "countries"],
-              ["2", "campuses"],
-            ].map(([n, l]) => (
-              <div key={l}>
-                <dt className="sr-only">{l}</dt>
-                <dd className="text-2xl font-extrabold tracking-tight text-odaa-900 lg:text-3xl">{n}</dd>
-                <dd className="text-xs text-muted lg:text-sm">{l}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        </figure>
       </section>
 
       {/* Map */}
