@@ -9,7 +9,7 @@ const tabs = [
   { href: "/admin/directory", label: "Directory" },
   { href: "/admin/news", label: "News" },
   { href: "/admin/events", label: "Events" },
-  { href: "/admin/jobs", label: "Careers" },
+  { href: "/admin/opportunities", label: "Opportunities" },
 ];
 
 export function AdminTabs({ pending }: { pending: number }) {

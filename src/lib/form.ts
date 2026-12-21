@@ -7,6 +7,11 @@ export const slugify = (s: string) =>
 export const SCHOOLS = ["Adama", "Bishoftu"] as const;
 export const FIELDS = ["Agriculture", "Business", "Design", "Development", "Education", "Engineering", "Law", "Media", "Medicine", "Public Service", "Technology", "Other"] as const;
 export const EVENT_KINDS = ["Reunion", "Meetup", "Career", "Service", "Webinar", "Other"] as const;
-export const JOB_TYPES = ["Full-time", "Part-time", "Graduate program", "Internship", "Scholarship", "Volunteer", "Contract"] as const;
+export const JOB_TYPES = ["Job", "Scholarship", "Internship", "Fellowship", "Grant", "Volunteer", "Mentorship", "Other"] as const;
 export const NEWS_CATEGORIES = ["Announcement", "Community", "Events", "Spotlight", "Volunteering"] as const;
 export const validBatch = (n: number) => n >= 1990 && n <= new Date().getFullYear() + 1;
+
+// Optional contact details. Each returns the cleaned value, or null if it is present but invalid.
+export const cleanEmail = (s: string) => (!s ? "" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : null);
+export const cleanUrl = (s: string) => (!s ? "" : /^https:\/\/\S+$/i.test(s) ? s : null);
+export const cleanPhone = (s: string) => (!s ? "" : /^\+?[\d\s().-]{6,25}$/.test(s) ? s : null);

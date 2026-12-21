@@ -17,7 +17,7 @@ export default async function Overview() {
     { n: visible, l: "Visible in directory", href: "/admin/directory" },
     { n: news, l: "News articles", href: "/admin/news" },
     { n: events, l: "Events", href: "/admin/events" },
-    { n: jobs, l: "Opportunities", href: "/admin/jobs" },
+    { n: jobs, l: "Opportunities", href: "/admin/opportunities" },
   ];
   return (
     <>

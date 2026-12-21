@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getPool } from "@/lib/pool";
 import { requireViewer } from "@/lib/viewer";
 import { isCountry } from "@/lib/countries";
-import { bool, int, str, validBatch, FIELDS, SCHOOLS } from "@/lib/form";
+import { bool, cleanEmail, cleanPhone, cleanUrl, int, str, validBatch, FIELDS, SCHOOLS } from "@/lib/form";
 
 const inList = (list: readonly string[], v: string) => list.includes(v);
 
@@ -36,11 +36,13 @@ export async function updateProfile(fd: FormData) {
   const country = str(fd, "country");
   const field = str(fd, "field");
   const profession = str(fd, "profession", 120);
+  const email = cleanEmail(str(fd, "contact_email", 120)), linkedin = cleanUrl(str(fd, "linkedin", 300)), phone = cleanPhone(str(fd, "phone", 30));
   if (!isCountry(country) || !inList(FIELDS, field) || !profession) redirect("/account?e=profile");
+  if (email === null || linkedin === null || phone === null) redirect("/account?e=contact");
   await getPool().query(
-    `UPDATE alumni SET profession=$2, employer=$3, city=$4, country=$5, field=$6, bio=$7, mentor=$8, consent=$9, updated_at=now()
+    `UPDATE alumni SET profession=$2, employer=$3, city=$4, country=$5, field=$6, bio=$7, mentor=$8, consent=$9, contact_email=$10, linkedin=$11, phone=$12, updated_at=now()
      WHERE user_id = $1`,
-    [v.id, profession, str(fd, "employer", 120), str(fd, "city", 80), country, field, str(fd, "bio", 600), bool(fd, "mentor"), bool(fd, "consent")],
+    [v.id, profession, str(fd, "employer", 120), str(fd, "city", 80), country, field, str(fd, "bio", 600), bool(fd, "mentor"), bool(fd, "consent"), email, linkedin, phone],
   );
   for (const p of ["/account", "/directory", "/"]) revalidatePath(p);
   redirect("/account?saved=profile");

@@ -3,11 +3,12 @@ export type Alumnus = {
   id: number; name: string; batch: number; school: "Adama" | "Bishoftu";
   profession: string; employer: string; city: string; country: string;
   field: string; mentor: boolean; bio: string;
+  contact_email?: string; linkedin?: string; phone?: string; // shown only to approved members
   consent: boolean; // alumnus agreed to be visible in the directory and on the map
 };
 export type News = { id: number; slug: string; title: string; date: string; category: string; excerpt: string; body: string };
 export type Event = { id: number; title: string; date: string; location: string; kind: string; blurb: string };
-export type Job = { id: number; title: string; company: string; location: string; type: string; posted_by: string };
+export type Job = { id: number; title: string; company: string; location: string; type: string; posted_by: string; link?: string; deadline?: string | null };
 
 export const alumni: (Omit<Alumnus, "id" | "consent"> & { consent?: boolean })[] = [
   { name: "Hawi Tolesa", batch: 2008, school: "Adama", profession: "Cardiologist", employer: "Mayo Clinic", city: "Rochester", country: "United States", field: "Medicine", mentor: true, bio: "Medical doctor and research fellow. Happy to guide students toward medicine." },
@@ -105,8 +106,9 @@ export const events: Omit<Event, "id">[] = [
 ];
 
 export const jobs: Omit<Job, "id">[] = [
-  { title: "Junior Data Analyst", company: "Finfinne Foods", location: "Addis Ababa", type: "Full-time", posted_by: "Boru Chala" },
-  { title: "Graduate Engineer Trainee", company: "Ethiopian Roads Authority", location: "Adama", type: "Graduate program", posted_by: "Dinsa Bekele" },
-  { title: "Frontend Developer (Remote)", company: "Shopify", location: "Remote", type: "Full-time", posted_by: "Sinqee Dugasa" },
-  { title: "Research Assistant", company: "Addis Ababa University", location: "Addis Ababa", type: "Part-time", posted_by: "Abiyyaa Lemmaa" },
+  { title: "Junior Data Analyst", company: "Finfinne Foods", location: "Addis Ababa", type: "Job", posted_by: "Boru Chala" },
+  { title: "Graduate Engineer Trainee", company: "Ethiopian Roads Authority", location: "Adama", type: "Fellowship", posted_by: "Dinsa Bekele" },
+  { title: "Frontend Developer (Remote)", company: "Shopify", location: "Remote", type: "Job", posted_by: "Sinqee Dugasa" },
+  { title: "Research Assistant", company: "Addis Ababa University", location: "Addis Ababa", type: "Internship", posted_by: "Abiyyaa Lemmaa" },
+  { title: "Undergraduate Scholarship for ODASBS Graduates", company: "ODASBS Alumni Committee", location: "Open to all campuses", type: "Scholarship", posted_by: "Alumni committee", deadline: "2027-03-31" },
 ];

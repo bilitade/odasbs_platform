@@ -61,6 +61,11 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS jobs (
     id serial PRIMARY KEY, title text NOT NULL, company text NOT NULL, location text NOT NULL,
     type text NOT NULL, posted_by text NOT NULL)`,
+  `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS link text NOT NULL DEFAULT ''`,
+  `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS deadline date`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS contact_email text NOT NULL DEFAULT ''`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS linkedin text NOT NULL DEFAULT ''`,
+  `ALTER TABLE alumni ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS news (
     id serial PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, date date NOT NULL,
     category text NOT NULL, excerpt text NOT NULL, body text NOT NULL)`,
@@ -94,7 +99,7 @@ async function seedOnce(c: Client) {
   for (const e of events)
     await c.query(`INSERT INTO events (title,date,location,kind,blurb) VALUES ($1,$2,$3,$4,$5)`, [e.title, e.date, e.location, e.kind, e.blurb]);
   for (const j of jobs)
-    await c.query(`INSERT INTO jobs (title,company,location,type,posted_by) VALUES ($1,$2,$3,$4,$5)`, [j.title, j.company, j.location, j.type, j.posted_by]);
+    await c.query(`INSERT INTO jobs (title,company,location,type,posted_by,link,deadline) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [j.title, j.company, j.location, j.type, j.posted_by, j.link ?? "", j.deadline ?? null]);
   for (const n of news)
     await c.query(`INSERT INTO news (slug,title,date,category,excerpt,body) VALUES ($1,$2,$3,$4,$5,$6)`, [n.slug, n.title, n.date, n.category, n.excerpt, n.body]);
   await c.query(`INSERT INTO meta (key, value) VALUES ('demo_seeded', now()::text)`);

@@ -30,7 +30,7 @@ export function Footer({ signedIn = false }: { signedIn?: boolean }) {
             {!signedIn && <li><Link href="/join" className="text-white/75 hover:text-white">Join the network</Link></li>}
             <li>{signedIn ? <Link href="/account" className="text-white/75 hover:text-white">My account</Link> : <Link href="/sign-in" className="text-white/75 hover:text-white">Sign in</Link>}</li>
             <li><Link href="/volunteer" className="text-white/75 hover:text-white">Volunteer</Link></li>
-            <li><Link href="/jobs" className="text-white/75 hover:text-white">Post an opportunity</Link></li>
+            <li><Link href="/opportunities" className="text-white/75 hover:text-white">Opportunities</Link></li>
           </ul>
         </div>
       </div>

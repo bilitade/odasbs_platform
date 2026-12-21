@@ -6,7 +6,7 @@ import type { PoolClient } from "pg";
 import { getPool } from "@/lib/pool";
 import { requireAdmin } from "@/lib/viewer";
 import { isCountry } from "@/lib/countries";
-import { bool, int, slugify, str, validBatch, EVENT_KINDS, FIELDS, JOB_TYPES, NEWS_CATEGORIES, SCHOOLS } from "@/lib/form";
+import { bool, cleanEmail, cleanPhone, cleanUrl, int, slugify, str, validBatch, EVENT_KINDS, FIELDS, NEWS_CATEGORIES, SCHOOLS } from "@/lib/form";
 
 const inList = (l: readonly string[], v: string) => l.includes(v);
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -113,22 +113,24 @@ export async function saveAlumnus(fd: FormData) {
     name: str(fd, "name", 120), batch: int(fd, "batch"), school: str(fd, "school"), profession: str(fd, "profession", 120),
     employer: str(fd, "employer", 120), city: str(fd, "city", 80), country: str(fd, "country"), field: str(fd, "field"),
     bio: str(fd, "bio", 600), mentor: bool(fd, "mentor"), consent: bool(fd, "consent"), user: str(fd, "user"),
+    email: cleanEmail(str(fd, "contact_email", 120)), linkedin: cleanUrl(str(fd, "linkedin", 300)), phone: cleanPhone(str(fd, "phone", 30)),
   };
   const back = id ? `/admin/directory/${id}` : "/admin/directory/new";
   if (!f.name || !validBatch(f.batch) || !inList(SCHOOLS, f.school) || !isCountry(f.country) || !f.profession) redirect(`${back}?e=1`);
+  if (f.email === null || f.linkedin === null || f.phone === null) redirect(`${back}?e=contact`);
   if (!f.field) f.field = "Other";
   const user = f.user || null;
   try {
     if (id) {
       await getPool().query(
-        `UPDATE alumni SET name=$2,batch=$3,school=$4,profession=$5,employer=$6,city=$7,country=$8,field=$9,bio=$10,mentor=$11,consent=$12,user_id=$13,updated_at=now() WHERE id=$1`,
-        [id, f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user],
+        `UPDATE alumni SET name=$2,batch=$3,school=$4,profession=$5,employer=$6,city=$7,country=$8,field=$9,bio=$10,mentor=$11,consent=$12,user_id=$13,contact_email=$14,linkedin=$15,phone=$16,updated_at=now() WHERE id=$1`,
+        [id, f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user, f.email, f.linkedin, f.phone],
       );
     } else {
       await getPool().query(
-        `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,bio,mentor,consent,user_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-        [f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user],
+        `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,bio,mentor,consent,user_id,contact_email,linkedin,phone)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+        [f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user, f.email, f.linkedin, f.phone],
       );
     }
   } catch (e) {
@@ -203,24 +205,27 @@ export async function deleteEvent(fd: FormData) {
   redirect("/admin/events?msg=deleted");
 }
 
-/* ───────────── Careers ───────────── */
+/* ───────────── Opportunities ───────────── */
 
 export async function saveJob(fd: FormData) {
   await requireAdmin();
   const id = int(fd, "id");
   const title = str(fd, "title", 160), company = str(fd, "company", 120), location = str(fd, "location", 120);
-  const type = str(fd, "type"), posted = str(fd, "posted_by", 120);
-  const back = id ? `/admin/jobs/${id}` : "/admin/jobs/new";
-  if (!title || !company || !location || !inList(JOB_TYPES, type) || !posted) redirect(`${back}?e=1`);
-  if (id) await getPool().query(`UPDATE jobs SET title=$2,company=$3,location=$4,type=$5,posted_by=$6 WHERE id=$1`, [id, title, company, location, type, posted]);
-  else await getPool().query(`INSERT INTO jobs (title,company,location,type,posted_by) VALUES ($1,$2,$3,$4,$5)`, [title, company, location, type, posted]);
-  publicPaths("/admin/jobs", "/jobs");
-  redirect("/admin/jobs?msg=saved");
+  const type = str(fd, "type", 40), posted = str(fd, "posted_by", 120);
+  const link = str(fd, "link", 500), deadline = str(fd, "deadline");
+  const back = id ? `/admin/opportunities/${id}` : "/admin/opportunities/new";
+  if (!title || !company || !location || !type || !posted) redirect(`${back}?e=1`);
+  if (link && !/^https?:\/\/\S+$/i.test(link)) redirect(`${back}?e=1`);
+  if (deadline && !isDate(deadline)) redirect(`${back}?e=1`);
+  if (id) await getPool().query(`UPDATE jobs SET title=$2,company=$3,location=$4,type=$5,posted_by=$6,link=$7,deadline=$8 WHERE id=$1`, [id, title, company, location, type, posted, link, deadline || null]);
+  else await getPool().query(`INSERT INTO jobs (title,company,location,type,posted_by,link,deadline) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [title, company, location, type, posted, link, deadline || null]);
+  publicPaths("/admin/opportunities", "/opportunities");
+  redirect("/admin/opportunities?msg=saved");
 }
 
 export async function deleteJob(fd: FormData) {
   await requireAdmin();
   await getPool().query(`DELETE FROM jobs WHERE id = $1`, [int(fd, "id")]);
-  publicPaths("/admin/jobs", "/jobs");
-  redirect("/admin/jobs?msg=deleted");
+  publicPaths("/admin/opportunities", "/opportunities");
+  redirect("/admin/opportunities?msg=deleted");
 }
