@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getAlumni, getEvents, getNews } from "@/lib/db";
 import { NetworkMap } from "@/components/network-map";
@@ -27,15 +28,47 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="wrap pb-16 pt-16 md:pb-24 md:pt-28">
-        <p className="t-eyebrow">ODA Special Boarding School · Grades 9–12</p>
-        <h1 className="t-display mt-6 max-w-[14ch] text-odaa-900">Once ODASBS, always ODASBS.</h1>
-        <p className="t-lead mt-8 max-w-xl">
-          1,500 graduates in {countries} countries, held together by the same four years. Join the network and find your class again.
-        </p>
-        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-          <Link href="/join" className="btn btn-primary">Join the network</Link>
-          <Link href="/directory" className="link-u self-start sm:self-auto">Browse the directory</Link>
+      <section className="relative isolate overflow-hidden bg-deep text-white">
+        {/* Photo: full-bleed on phones (under a wash), right 60% on larger screens so both girls stay clear of the headline */}
+        <div className="absolute inset-y-0 left-0 right-0 -z-20 overflow-hidden md:left-[40%]">
+          <Image
+            src="/images/hero.jpg"
+            alt="ODASBS students in their green uniforms lining the path to welcome two classmates carrying flowers"
+            fill
+            priority
+            unoptimized
+            sizes="100vw"
+            className="origin-right scale-[1.03] object-cover object-[62%_40%]"
+          />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-deep via-deep/70 to-deep/45 md:hidden" />
+          <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-deep from-0% via-deep/45 via-30% to-transparent to-100% md:block" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-deep/80 to-transparent md:hidden" />
+        </div>
+
+        <div className="wrap flex min-h-[34rem] flex-col justify-end pb-10 pt-24 md:min-h-[40rem] md:pb-14 md:pt-32">
+          <p className="t-eyebrow !text-oro-gold">ODA Special Boarding School · Grades 9–12</p>
+          <h1 className="t-display mt-6 max-w-[12ch]">Once ODASBS, always ODASBS.</h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85 md:text-xl">
+            1,500 graduates in {countries} countries, held together by the same four years. Join the network and find your class again.
+          </p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href="/join" className="btn btn-gold">Join the network</Link>
+            <Link href="/directory" className="btn border border-white/50 text-white hover:bg-white/10">Browse the directory</Link>
+          </div>
+
+          <dl className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-white/20 pt-6">
+            {[
+              [alumni.length.toLocaleString(), "alumni on the map"],
+              [String(countries), "countries"],
+              ["2", "campuses"],
+            ].map(([n, l]) => (
+              <div key={l}>
+                <dt className="sr-only">{l}</dt>
+                <dd className="text-2xl font-extrabold tracking-tight md:text-3xl">{n}</dd>
+                <dd className="text-xs text-white/70 md:text-sm">{l}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
