@@ -13,3 +13,8 @@ export const cityCoords: Record<string, [number, number]> = {
   Atlanta: [-84.39, 33.75], Denver: [-104.99, 39.74], Vienna: [16.37, 48.21],
   Zurich: [8.54, 47.38], Singapore: [103.82, 1.35], Mumbai: [72.88, 19.08],
 };
+
+// Ethiopian cities sit a few pixels apart on a world map and their dots overlap,
+// so they are grouped into one Addis Ababa node.
+const GROUPED_WITH_ADDIS = new Set(["Adama", "Bishoftu", "Hawassa", "Jimma", "Bahir Dar", "Mekelle"]);
+export const hub = (city: string) => (GROUPED_WITH_ADDIS.has(city) ? "Addis Ababa" : city);

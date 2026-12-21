@@ -6,8 +6,9 @@ import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
-import { cityCoords } from "@/lib/cities";
+import { cityCoords, hub } from "@/lib/cities";
 import { Avatar } from "./avatar";
+import { Bloom } from "./bloom";
 
 export type MapPerson = {
   id: number; name: string; city: string; country: string; field: string;
@@ -61,10 +62,11 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
   const cities = useMemo(() => {
     const m = new Map<string, { city: string; country: string; people: MapPerson[]; xy: [number, number]; coords: [number, number] }>();
     for (const p of filtered) {
-      const coords = cityCoords[p.city];
-      const cur = m.get(p.city) ?? { city: p.city, country: p.country, people: [], xy: projection(coords)! as [number, number], coords };
+      const key = hub(p.city);
+      const coords = cityCoords[key];
+      const cur = m.get(key) ?? { city: key, country: p.country, people: [], xy: projection(coords)! as [number, number], coords };
       cur.people.push(p);
-      m.set(p.city, cur);
+      m.set(key, cur);
     }
     return [...m.values()].sort((a, b) => b.people.length - a.people.length);
   }, [filtered]);
@@ -266,6 +268,11 @@ export function MapExplorer({ people }: { people: MapPerson[] }) {
                   </g>
                 );
               })}
+              {sel && (
+                <g key={sel.city}>
+                  <Bloom x={sel.xy[0]} y={sel.xy[1]} people={sel.people} s={inv} city={sel.city} />
+                </g>
+              )}
             </g>
           </svg>
 
