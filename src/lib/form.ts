@@ -9,7 +9,8 @@ export const FIELDS = ["Agriculture", "Business", "Design", "Development", "Educ
 export const EVENT_KINDS = ["Reunion", "Meetup", "Career", "Service", "Webinar", "Other"] as const;
 export const JOB_TYPES = ["Job", "Scholarship", "Internship", "Fellowship", "Grant", "Volunteer", "Mentorship", "Other"] as const;
 export const NEWS_CATEGORIES = ["Announcement", "Community", "Events", "Spotlight", "Volunteering"] as const;
-export const validBatch = (n: number) => n >= 1990 && n <= new Date().getFullYear() + 1;
+export const FIRST_YEAR = 2014; // ODASBS opened in 2014
+export const validBatch = (n: number) => n >= FIRST_YEAR && n <= new Date().getFullYear() + 1;
 
 // Optional contact details. Each returns the cleaned value, or null if it is present but invalid.
 export const cleanEmail = (s: string) => (!s ? "" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : null);

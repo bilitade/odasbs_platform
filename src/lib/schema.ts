@@ -14,7 +14,7 @@ async function run() {
   try {
     await c.query("SELECT pg_advisory_lock(727001)");
     for (const stmt of DDL) await c.query(stmt);
-    if (process.env.SEED_DEMO !== "0") await seedOnce(c);
+    if (process.env.SEED_DEMO !== "0") { await seedOnce(c); await fixSampleYears(c); }
   } finally {
     await c.query("SELECT pg_advisory_unlock(727001)").catch(() => {});
     c.release();
@@ -103,6 +103,14 @@ async function seedOnce(c: Client) {
   for (const n of news)
     await c.query(`INSERT INTO news (slug,title,date,category,excerpt,body) VALUES ($1,$2,$3,$4,$5,$6)`, [n.slug, n.title, n.date, n.category, n.excerpt, n.body]);
   await c.query(`INSERT INTO meta (key, value) VALUES ('demo_seeded', now()::text)`);
+}
+
+// ODASBS opened in 2014, so earlier sample class years were impossible. Remap them once (sample rows only).
+async function fixSampleYears(c: Client) {
+  const done = await c.query(`SELECT 1 FROM meta WHERE key = 'sample_years_v2'`);
+  if (done.rows.length) return;
+  await c.query(`UPDATE alumni SET batch = 2017 + ((batch - 2006) * 9) / 13 WHERE demo = true AND batch < 2017`);
+  await c.query(`INSERT INTO meta (key, value) VALUES ('sample_years_v2', now()::text)`);
 }
 
 // Developer tool: wipe content and reload the sample data (never touches accounts).

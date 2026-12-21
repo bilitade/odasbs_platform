@@ -1,3 +1,4 @@
+import { FIRST_YEAR } from "@/lib/form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/chrome";
@@ -79,7 +80,7 @@ function ApplicationForm({ app }: { app?: App }) {
       </div>
       <div>
         <label className="label" htmlFor="batch">Year you finished Grade 12</label>
-        <input id="batch" name="batch" type="number" inputMode="numeric" min={1990} max={new Date().getFullYear() + 1} required defaultValue={app?.batch} placeholder="e.g. 2014" className="field" />
+        <input id="batch" name="batch" type="number" inputMode="numeric" min={FIRST_YEAR} max={new Date().getFullYear() + 1} required defaultValue={app?.batch} placeholder="e.g. 2014" className="field" />
       </div>
       <div>
         <label className="label" htmlFor="school">Campus</label>

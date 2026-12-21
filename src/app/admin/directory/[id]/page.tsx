@@ -1,3 +1,4 @@
+import { FIRST_YEAR } from "@/lib/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmForm } from "@/components/confirm-form";
@@ -36,7 +37,7 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/d
         </div>
         <div>
           <label className="label" htmlFor="batch">Year finished Grade 12</label>
-          <input id="batch" name="batch" type="number" required min={1990} max={new Date().getFullYear() + 1} defaultValue={a?.batch} className="field" />
+          <input id="batch" name="batch" type="number" required min={FIRST_YEAR} max={new Date().getFullYear() + 1} defaultValue={a?.batch} className="field" />
         </div>
         <div>
           <label className="label" htmlFor="school">Campus</label>
