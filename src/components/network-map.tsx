@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { Topology } from "topojson-specification";
@@ -22,6 +22,13 @@ export type NetworkPerson = BloomPerson & { city: string; country: string };
 // Light visualization of the alumni network, one circle per country. Click one to see who lives there.
 export function NetworkMap({ people }: { people: NetworkPerson[] }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  // On narrow screens the map keeps a tappable size and scrolls sideways, starting centred on Africa.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
 
   const cities = useMemo(
     () =>
@@ -38,9 +45,10 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
 
   return (
     <figure>
+      <div ref={scroller} className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] sm:mx-0 sm:overflow-visible sm:px-0">
       <svg
         viewBox={`0 ${VIEW_Y} ${W} ${VIEW_H}`}
-        className="block h-auto w-full"
+        className="block h-auto w-full min-w-[680px] sm:min-w-0"
         role="group"
         aria-label="Network of ODASBS alumni. Select a country to see who lives there."
         onClick={() => setSelected(null)}
@@ -91,6 +99,7 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
           />
         )}
       </svg>
+      </div>
 
       <figcaption className="mt-4 min-h-6 text-sm" aria-live="polite">
         {sel ? (
