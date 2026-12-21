@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MoreFilters } from "@/components/more-filters";
 import { link, PAGE_SIZES, one, type SP } from "@/lib/admin-list";
 
 export function SortTh({ base, sp, col, sort, dir, children, className = "" }: {
@@ -61,16 +62,24 @@ export function FilterForm({ base, sp, keep = [], children, exportKind }: {
     Object.entries(sp).flatMap(([k, v]) => (one(v) && !["page", "msg", "e", "size"].includes(k) ? [[k, one(v)!]] : [])),
   )}`;
   return (
-    <form action={base} className="panel mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <form action={base} className="panel mb-5 p-4">
       {keep.map((k) => one(sp[k]) && <input key={k} type="hidden" name={k} value={one(sp[k])} />)}
-      {children}
-      <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-6">
-        <button className="btn btn-primary !min-h-10 text-sm">Apply filters</button>
-        <Link href={base} className="btn btn-secondary !min-h-10 text-sm">Reset</Link>
-        <a href={exportHref} className="btn btn-secondary ml-auto !min-h-10 text-sm" download>
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12" /></svg>
-          Export CSV
-        </a>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        {/* The search box is always visible; the rest folds away on phones */}
+        {Array.isArray(children) ? (
+          <>
+            {children[0]}
+            <MoreFilters>{children.slice(1)}</MoreFilters>
+          </>
+        ) : children}
+        <div className="col-span-full flex flex-wrap items-end gap-2">
+          <button className="btn btn-primary !min-h-10 text-sm">Apply filters</button>
+          <Link href={base} className="btn btn-secondary !min-h-10 text-sm">Reset</Link>
+          <a href={exportHref} className="btn btn-secondary !min-h-10 text-sm sm:ml-auto" download>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12" /></svg>
+            Export CSV
+          </a>
+        </div>
       </div>
     </form>
   );

@@ -48,7 +48,7 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
       <div ref={scroller} className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] sm:mx-0 sm:overflow-visible sm:px-0">
       <svg
         viewBox={`0 ${VIEW_Y} ${W} ${VIEW_H}`}
-        className="block h-auto w-full min-w-[680px] sm:min-w-0"
+        className="block h-auto w-full"
         role="group"
         aria-label="Network of ODASBS alumni. Select a country to see who lives there."
         onClick={() => setSelected(null)}
@@ -82,7 +82,7 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
               onClick={(e) => { e.stopPropagation(); toggle(c.city); }}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c.city); } else if (e.key === "Escape") setSelected(null); }}
             >
-              <circle cx={x} cy={y} r={Math.max(r + 8, 14)} fill="transparent" />
+              <circle cx={x} cy={y} r={Math.max(r + 10, 24)} fill="transparent" />
               <circle cx={x} cy={y} r={Math.max(r * 1.8, 9)} fill={isHome ? "#c0342c" : "var(--marker)"} opacity={isSel ? 0.2 : 0.1} />
               {isHome && <circle cx={x} cy={y} r={r} fill="none" stroke="#c0342c" strokeWidth={1.5} className="map-pulse" />}
               <circle cx={x} cy={y} r={r} fill={isHome ? "#c0342c" : "var(--marker-deep)"} stroke={isSel ? "#d9a21f" : "var(--surface)"} strokeWidth={isSel ? 2.2 : 1.3} />
