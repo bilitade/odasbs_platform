@@ -54,17 +54,22 @@ export default async function Home() {
           </dl>
         </div>
 
-        <figure className="relative aspect-[4/3.2] overflow-hidden rounded-[10px] border border-line bg-odaa-50 lg:aspect-[5/5.2]">
-          <Image
-            src="/images/hero.jpg"
-            alt="ODASBS students in their green uniforms lining the path to welcome two classmates carrying flowers"
-            fill
-            priority
-            unoptimized
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="object-cover object-[50%_35%]"
-          />
-        </figure>
+        <div className="relative mx-auto w-full max-w-xl pb-4 pr-4 lg:max-w-none">
+          {/* Offset block + accent sit behind the photo to give it depth */}
+          <div aria-hidden className="absolute bottom-0 right-0 h-[88%] w-[88%] rounded-br-[5rem] rounded-tl-[2.5rem] bg-odaa-100" />
+          <div aria-hidden className="absolute -left-3 top-10 h-14 w-14 rounded-full bg-oro-gold lg:-left-5" />
+          <figure className="relative aspect-[4/3.4] overflow-hidden rounded-[0.75rem] rounded-br-[0.75rem] rounded-tl-[5rem] rounded-tr-[0.75rem] bg-odaa-50 shadow-[0_24px_48px_-24px_rgba(7,46,32,0.45)] lg:aspect-[5/5.2] lg:rounded-tl-[7rem] lg:rounded-br-[7rem]">
+            <Image
+              src="/images/hero.jpg"
+              alt="ODASBS students in their green uniforms lining the path to welcome two classmates carrying flowers"
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover object-[50%_35%]"
+            />
+          </figure>
+        </div>
       </section>
 
       {/* Map */}
