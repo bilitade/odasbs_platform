@@ -1,7 +1,4 @@
 import Link from "next/link";
-import { ConfirmForm } from "@/components/confirm-form";
-import { Flash } from "@/components/admin-ui";
-import { loadSamples, removeSampleContent } from "./actions";
 import { getPool } from "@/lib/pool";
 
 type Row = { k: string; n: number };
@@ -26,9 +23,7 @@ function Bars({ title, rows, href }: { title: string; rows: Row[]; href: (k: str
   );
 }
 
-export default async function Overview({ searchParams }: PageProps<"/admin">) {
-  const { msg } = await searchParams;
-  const sampleCount = Number((await getPool().query(`SELECT (SELECT count(*) FROM alumni WHERE demo AND user_id IS NULL) + (SELECT count(*) FROM events WHERE demo) + (SELECT count(*) FROM jobs WHERE demo) + (SELECT count(*) FROM news WHERE demo) AS n`)).rows[0].n);
+export default async function Overview() {
   const grp = async (col: string, n: number, order = "n DESC, k") =>
     (await getPool().query(`SELECT ${col}::text AS k, count(*)::int AS n FROM alumni WHERE ${col}::text <> '' GROUP BY 1 ORDER BY ${order} LIMIT ${n}`)).rows as Row[];
   const [countries, fields, classes] = await Promise.all([grp("country", 8), grp("field", 8), grp("batch", 8, "k DESC")]);
@@ -52,7 +47,6 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
   ];
   return (
     <>
-      <Flash msg={msg} />
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
         {stats.map((s) => (
           <li key={s.l}>
@@ -99,21 +93,6 @@ export default async function Overview({ searchParams }: PageProps<"/admin">) {
           </div>
         </section>
       </div>
-      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm text-muted">
-        <p className="max-w-xl">
-          {sampleCount > 0
-            ? `${sampleCount} sample items (alumni, events, articles, opportunities) are on the site as placeholders.`
-            : "No sample content on the site right now."}
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <form action={loadSamples}><button className="font-bold text-odaa-800 underline underline-offset-4">Load sample content</button></form>
-          {sampleCount > 0 && (
-            <ConfirmForm action={removeSampleContent} message={`Remove all ${sampleCount} sample items? Anything you added yourself and every linked alumni record is kept. This cannot be undone.`}>
-              <button className="font-bold text-oro-red underline underline-offset-4">Remove sample content</button>
-            </ConfirmForm>
-          )}
-        </div>
-      </section>
     </>
   );
 }

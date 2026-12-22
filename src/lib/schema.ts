@@ -134,37 +134,6 @@ async function fixSampleYears(c: Client) {
   await c.query(`INSERT INTO meta (key, value) VALUES ('sample_years_v2', now()::text)`);
 }
 
-// Admin tool: put the sample students, events, articles and opportunities back. Never duplicates, never touches
-// anything an admin wrote (matched by name+class, title, or slug).
-export async function loadSampleContent() {
-  await ensureSchema();
-  const c = await getPool().connect();
-  try {
-    await c.query("BEGIN");
-    for (const a of alumni)
-      await c.query(
-        `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,mentor,bio,consent,demo)
-         SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true
-         WHERE NOT EXISTS (SELECT 1 FROM alumni WHERE name = $1 AND batch = $2)`,
-        [a.name, a.batch, a.school, a.profession, a.employer, a.city, a.country, a.field, a.mentor, a.bio, a.consent ?? true]);
-    for (const e of events)
-      await c.query(`INSERT INTO events (title,date,location,kind,blurb,demo) SELECT $1,$2,$3,$4,$5,true WHERE NOT EXISTS (SELECT 1 FROM events WHERE title = $1)`,
-        [e.title, e.date, e.location, e.kind, e.blurb]);
-    for (const n of news)
-      await c.query(`INSERT INTO news (slug,title,date,category,excerpt,body,demo) VALUES ($1,$2,$3,$4,$5,$6,true) ON CONFLICT (slug) DO NOTHING`,
-        [n.slug, n.title, n.date, n.category, n.excerpt, n.body]);
-    for (const j of jobs)
-      await c.query(`INSERT INTO jobs (title,company,location,type,posted_by,link,deadline,demo) SELECT $1,$2,$3,$4,$5,$6,$7,true WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE title = $1)`,
-        [j.title, j.company, j.location, j.type, j.posted_by, j.link ?? "", j.deadline ?? null]);
-    await c.query("COMMIT");
-  } catch (e) {
-    await c.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    c.release();
-  }
-}
-
 // Developer tool: wipe content and reload the sample data (never touches accounts).
 export async function resetDemo() {
   await ensureSchema();
