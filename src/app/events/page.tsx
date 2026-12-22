@@ -19,7 +19,7 @@ export default async function Events() {
                 <p className="text-2xl font-extrabold leading-none tracking-tight text-odaa-800">
                   {d(e.date).toLocaleDateString("en", { day: "numeric", timeZone: "UTC" })}
                 </p>
-                <p className="mt-1 text-[0.6875rem] font-bold uppercase leading-tight tracking-wider text-oro-red">
+                <p className="mt-1 text-[0.7857rem] font-bold uppercase leading-tight tracking-wider text-accent">
                   {d(e.date).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" })}
                 </p>
               </div>

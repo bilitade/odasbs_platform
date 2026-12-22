@@ -47,7 +47,7 @@ export default async function Opportunities({ searchParams }: PageProps<"/opport
                 <div className="flex items-start justify-between gap-3">
                   <span className="badge">{j.type}</span>
                   {j.deadline && (
-                    <span className={`text-xs font-bold ${closed(j) ? "text-muted" : "text-oro-red"}`}>
+                    <span className={`text-xs font-bold ${closed(j) ? "text-muted" : "text-accent"}`}>
                       {closed(j) ? "Closed" : `Apply by ${fmt(j.deadline)}`}
                     </span>
                   )}

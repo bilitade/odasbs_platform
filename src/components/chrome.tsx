@@ -20,7 +20,7 @@ export function Footer({ signedIn = false }: { signedIn?: boolean }) {
         </nav>
       </div>
       <div className="border-t border-line">
-        <p className="wrap py-3 text-[0.6875rem] text-muted">Oromia Development Association · ODA Special Boarding School Alumni</p>
+        <p className="wrap py-3 text-[0.7857rem] text-muted">Oromia Development Association · ODA Special Boarding School Alumni</p>
       </div>
     </footer>
   );
@@ -30,7 +30,6 @@ export function PageHead({ eyebrow, title, sub }: { eyebrow?: string; title: str
   return (
     <section className="border-b border-line bg-odaa-50">
       <div className="wrap py-5 md:py-7">
-        {eyebrow && <p className="t-eyebrow mb-2">{eyebrow}</p>}
         <h1 className="t-h1 text-odaa-900">{title}</h1>
         <p className="t-lead mt-2 max-w-2xl">{sub}</p>
       </div>

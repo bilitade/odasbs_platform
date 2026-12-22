@@ -53,12 +53,12 @@ export function Nav({ viewer }: { viewer: NavViewer }) {
           {viewer ? (
             <>
               {viewer.admin && <Link href="/admin" className="hidden px-2 text-[0.8125rem] font-semibold text-ink/75 hover:text-odaa-600 sm:block">Admin</Link>}
-              <Link href="/account" className="btn btn-secondary !min-h-[36px] !px-3.5 text-[0.8125rem] max-sm:hidden">My account</Link>
+              <Link href="/account" className="btn btn-secondary btn-sm max-sm:hidden">My account</Link>
             </>
           ) : (
             <>
               <Link href="/sign-in" className="hidden px-2 text-[0.8125rem] font-semibold text-ink/75 hover:text-odaa-600 sm:block">Sign in</Link>
-              <Link href="/sign-up" className="btn btn-primary !min-h-[36px] !px-3.5 text-[0.8125rem] max-sm:hidden">Join the network</Link>
+              <Link href="/sign-up" className="btn btn-primary btn-sm max-sm:hidden">Join the network</Link>
             </>
           )}
           <button

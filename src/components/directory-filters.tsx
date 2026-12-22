@@ -40,7 +40,7 @@ export function DirectoryFilters({ countries, fields, schools, years, values, ac
     go();
   }
 
-  const sel = "field !min-h-[38px] !text-sm";
+  const sel = "field btn-sm !text-sm";
   return (
     <form
       ref={form}
@@ -66,7 +66,7 @@ export function DirectoryFilters({ countries, fields, schools, years, values, ac
           className="btn btn-secondary shrink-0 !px-4 lg:hidden"
         >
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M3 5h14M6 10h8M9 15h2" /></svg>
-          Filters{activeCount > 0 && <span className="rounded-full bg-brand px-1.5 text-[11px] leading-5 text-white">{activeCount}</span>}
+          Filters{activeCount > 0 && <span className="rounded-full bg-brand px-1.5 text-[0.7857rem] leading-5 text-white">{activeCount}</span>}
         </button>
       </div>
 

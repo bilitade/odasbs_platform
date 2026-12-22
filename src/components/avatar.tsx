@@ -1,10 +1,5 @@
-const tones = [
-  "bg-brand text-white",
-  "bg-odaa-600 text-white",
-  "bg-oro-gold text-[#072e20]",
-  "bg-odaa-100 text-odaa-800",
-  "bg-deep text-oro-gold",
-];
+// One calm family: the brand green and its tints, always with readable text.
+const tones = ["bg-brand text-white", "bg-odaa-100 text-odaa-800", "bg-odaa-200 text-odaa-900"];
 
 export function Avatar({ name, size = 56 }: { name: string; size?: number }) {
   const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("");

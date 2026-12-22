@@ -33,7 +33,7 @@ export default async function Volunteer() {
                   <span className="badge">{where}</span>
                 </p>
               </div>
-              <Link href="/join" className="btn btn-secondary !min-h-[34px] justify-self-start">I can help</Link>
+              <Link href="/join" className="btn btn-secondary btn-sm justify-self-start">I can help</Link>
             </li>
           ))}
         </ul>

@@ -68,10 +68,10 @@ export default async function Members({ searchParams }: PageProps<"/admin/member
                   <th scope="col" className="w-9 px-3 py-2"><SelectAll name="ids" /></th>
                   <SortTh {...th} col="name">Person</SortTh>
                   <SortTh {...th} col="status">Status</SortTh>
-                  <th scope="col" className="px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted">Signed up with</th>
+                  <th scope="col" className="px-3 py-2 text-left text-[0.7857rem] font-bold uppercase tracking-wider text-muted">Signed up with</th>
                   <SortTh {...th} col="class">Class</SortTh>
                   <SortTh {...th} col="country">Country</SortTh>
-                  <th scope="col" className="px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted">Alumni record</th>
+                  <th scope="col" className="px-3 py-2 text-left text-[0.7857rem] font-bold uppercase tracking-wider text-muted">Alumni record</th>
                   <SortTh {...th} col="joined">Joined</SortTh>
                 </tr>
               </thead>

@@ -29,7 +29,7 @@ export function AdminTabs({ pending }: { pending: number }) {
           >
             {t.label}
             {t.label === "Members" && pending > 0 && (
-              <span className="rounded-full bg-oro-red px-1.5 text-[11px] leading-5 text-white">{pending}</span>
+              <span className="rounded-full bg-oro-red px-1.5 text-[0.7857rem] leading-5 text-white">{pending}</span>
             )}
           </Link>
         );

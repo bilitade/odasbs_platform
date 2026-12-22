@@ -39,7 +39,7 @@ export async function SimpleAdminList({ sp, cfg }: { sp: SP; cfg: Cfg }) {
               <tr>
                 <SortTh {...th} col="title">Title</SortTh>
                 {cfg.cols.map((c) => c.sort ? <SortTh key={c.head} {...th} col={c.sort}>{c.head}</SortTh> : (
-                  <th key={c.head} scope="col" className="px-3 py-2 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-muted">{c.head}</th>
+                  <th key={c.head} scope="col" className="px-3 py-2 text-left text-[0.7857rem] font-bold uppercase tracking-wider text-muted">{c.head}</th>
                 ))}
               </tr>
             </thead>

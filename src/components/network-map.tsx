@@ -8,7 +8,7 @@ import world from "world-atlas/countries-110m.json";
 import { countryPoints, HOME_COORDS, HOME_COUNTRY } from "@/lib/cities";
 import { Bloom, type BloomPerson } from "./bloom";
 
-const W = 1000, H = 470, VIEW_Y = 8, VIEW_H = H - 38;
+const W = 1000, H = 470, VIEW_Y = 8, VIEW_H = H - 54;
 const HOME = HOME_COUNTRY;
 
 const topo = world as unknown as Topology;
@@ -101,7 +101,7 @@ export function NetworkMap({ people }: { people: NetworkPerson[] }) {
       </svg>
       </div>
 
-      <figcaption className="mt-4 min-h-6 text-sm" aria-live="polite">
+      <figcaption className="mt-2 min-h-6 text-sm" aria-live="polite">
         {sel ? (
           <span>
             <b className="text-odaa-900">{sel.country}</b> · <span className="text-muted">{sel.people.length} {sel.people.length === 1 ? "alumnus" : "alumni"}</span>

@@ -77,20 +77,18 @@ export default async function Directory({ searchParams }: PageProps<"/directory"
                 <Link href={`/directory/${a.id}`} className="panel group flex h-full flex-col gap-4 p-5 transition-all hover:-translate-y-0.5 hover:border-odaa-600 hover:shadow-[0_12px_28px_-18px_rgba(7,46,32,0.5)]">
                   <div className="flex items-center gap-4">
                     <Avatar name={a.name} size={52} />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <h3 className="truncate font-bold text-odaa-900 group-hover:text-odaa-600">{a.name}</h3>
                       <p className="truncate text-sm text-ink/80">{a.profession}</p>
                     </div>
+                    {a.mentor && <span className="badge shrink-0 self-start !bg-oro-gold/25 !text-odaa-900">Mentor</span>}
                   </div>
                   <p className="line-clamp-1 text-sm text-muted">{a.employer || "\u00a0"}</p>
-                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
-                    <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted">
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
+                    <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
                       {pin}<span className="line-clamp-2">{[a.city, a.country].filter(Boolean).join(", ")}</span>
                     </p>
-                    <div className="flex shrink-0 flex-col items-end gap-1.5">
-                      {a.mentor && <span className="badge !bg-oro-gold/25 !text-odaa-900">Mentor</span>}
-                      <span className="text-xs font-bold text-odaa-800">Class of {a.batch}</span>
-                    </div>
+                    <span className="shrink-0 text-xs font-bold text-odaa-800">Class of {a.batch}</span>
                   </div>
                 </Link>
               </li>

@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAlumni, getEvents, getNews } from "@/lib/db";
 import { NetworkMap } from "@/components/network-map";
+import { LuUsers, LuHeartHandshake, LuDoorOpen, LuNewspaper } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
+const reasonIcons = [LuUsers, LuHeartHandshake, LuDoorOpen, LuNewspaper];
 const reasons = [
   ["Reconnect", "Find the people you shared four years of dorm life, exams and football with, wherever they are now."],
   ["Volunteer", "Mentor a Grade 12 student or speak on Back to School Day. Someone once did it for you."],
@@ -56,8 +58,7 @@ export default async function Home() {
         <div className="relative mx-auto w-full max-w-xl pb-4 pr-4 lg:max-w-none">
           {/* Offset block + accent sit behind the photo to give it depth */}
           <div aria-hidden className="absolute bottom-0 right-0 h-[88%] w-[88%] rounded-br-[5rem] rounded-tl-[2.5rem] bg-odaa-100" />
-          <div aria-hidden className="absolute -left-3 top-10 h-14 w-14 rounded-full bg-oro-gold lg:-left-5" />
-          <figure className="relative aspect-[4/3.4] overflow-hidden rounded-[0.75rem] rounded-br-[0.75rem] rounded-tl-[5rem] rounded-tr-[0.75rem] bg-odaa-50 shadow-[0_24px_48px_-24px_rgba(7,46,32,0.45)] lg:aspect-[5/5.2] lg:rounded-tl-[7rem] lg:rounded-br-[7rem]">
+          <figure className="relative aspect-[16/11] overflow-hidden rounded-[0.75rem] rounded-br-[0.75rem] rounded-tl-[5rem] rounded-tr-[0.75rem] bg-odaa-50 shadow-[0_24px_48px_-24px_rgba(7,46,32,0.45)] lg:aspect-[5/5.2] lg:rounded-tl-[7rem] lg:rounded-br-[7rem]">
             <Image
               src="/images/hero.jpg"
               alt="ODASBS students in their green uniforms lining the path to welcome two classmates carrying flowers"
@@ -87,17 +88,17 @@ export default async function Home() {
       {/* Why join */}
       <section className="wrap section">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <div>
-            <p className="t-eyebrow">Membership</p>
-            <h2 className="t-h2 mt-4 text-odaa-900">Why join</h2>
-            <p className="t-lead mt-4 max-w-sm">Free for every ODASBS graduate. Always.</p>
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <h2 className="t-h2 text-odaa-900">Why join</h2>
+            <p className="t-lead mt-3 max-w-sm">Free for every ODASBS graduate. Always.</p>
+            <Link href="/join" className="btn btn-primary mt-5">Join the network</Link>
           </div>
           <ol className="divide-y divide-line border-y border-line">
             {reasons.map(([t, d], i) => (
-              <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1 py-6 sm:grid-cols-[3rem_10rem_1fr]">
-                <span className="pt-1 text-sm font-bold text-oro-red">0{i + 1}</span>
-                <h3 className="t-h3 text-odaa-900">{t}</h3>
-                <p className="col-start-2 text-muted sm:col-start-3">{d}</p>
+              <li key={t} className="grid grid-cols-[2.25rem_1fr] gap-x-4 gap-y-1 py-4 sm:grid-cols-[2.25rem_9rem_1fr]">
+                {(() => { const Icon = reasonIcons[i]; return <span className="flex h-9 w-9 items-center justify-center rounded-full bg-odaa-100 text-odaa-700"><Icon size={18} aria-hidden /></span>; })()}
+                <h3 className="t-h3 self-center text-odaa-900">{t}</h3>
+                <p className="col-start-2 text-sm text-muted sm:col-start-3 sm:self-center">{d}</p>
               </li>
             ))}
           </ol>
@@ -116,7 +117,7 @@ export default async function Home() {
               {news.slice(0, 3).map((n) => (
                 <li key={n.id}>
                   <Link href={`/news/${n.slug}`} className="group block py-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-oro-red">{n.category} · {day(n.date)}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-accent">{n.category} · {day(n.date)}</p>
                     <p className="mt-1.5 font-bold text-odaa-900 group-hover:text-odaa-600">{n.title}</p>
                   </Link>
                 </li>
@@ -131,7 +132,7 @@ export default async function Home() {
             <ul className="mt-8 divide-y divide-line border-y border-line">
               {events.slice(0, 3).map((e) => (
                 <li key={e.id} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 py-5">
-                  <span className="text-sm font-bold text-oro-red">{day(e.date)}</span>
+                  <span className="text-sm font-bold text-accent">{day(e.date)}</span>
                   <span>
                     <span className="block font-bold text-odaa-900">{e.title}</span>
                     <span className="block text-sm text-muted">{e.location}</span>

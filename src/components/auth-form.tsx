@@ -68,7 +68,7 @@ export function AuthForm({ mode, google }: { mode: "sign-in" | "sign-up"; google
       )}
 
       <form onSubmit={onSubmit} className={`grid gap-4 ${google ? "" : "mt-6"}`}>
-        {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm font-semibold text-oro-red">{error}</p>}
+        {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm font-semibold text-accent">{error}</p>}
         {up && (
           <div>
             <label className="label" htmlFor="name">Full name</label>

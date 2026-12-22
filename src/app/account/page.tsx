@@ -37,13 +37,13 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <span className="badge">{badge}</span>
           <div className="flex gap-2">
-            {v.role === "admin" && <Link href="/admin" className="btn btn-primary !min-h-[38px] text-sm">Admin dashboard</Link>}
-            <SignOut className="btn btn-secondary !min-h-[38px] text-sm" />
+            {v.role === "admin" && <Link href="/admin" className="btn btn-primary btn-sm text-sm">Admin dashboard</Link>}
+            <SignOut className="btn btn-secondary btn-sm text-sm" />
           </div>
         </div>
 
         {typeof saved === "string" && flash[saved] && <p role="status" className="mb-6 rounded-md bg-odaa-50 p-3 text-sm font-semibold text-odaa-800">{flash[saved]}</p>}
-        {e && <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm font-semibold text-oro-red">{e === "contact" ? "Check your contact details: use a valid email, a LinkedIn link starting with https:// and a phone number with digits only." : "Please check your details and try again."}</p>}
+        {e && <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm font-semibold text-accent">{e === "contact" ? "Check your contact details: use a valid email, a LinkedIn link starting with https:// and a phone number with digits only." : "Please check your details and try again."}</p>}
 
         {state === "review" && (
           <div className="panel mb-8 p-6">
