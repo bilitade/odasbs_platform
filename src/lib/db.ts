@@ -29,7 +29,7 @@ export async function getAlumni(f: Filters = {}): Promise<Alumnus[]> {
     rows = withIds<Alumnus>(seedAlumni as unknown as Omit<Alumnus, "id">[]).filter(
       (a) =>
         a.consent !== false &&
-        (!q || [a.name, a.profession, a.employer, a.city].some((s) => s.toLowerCase().includes(q))) &&
+        (!q || [a.name, a.profession, a.employer, a.city, a.country, a.field].some((s) => s.toLowerCase().includes(q))) &&
         (!f.country || a.country === f.country) &&
         (!f.field || a.field === f.field) &&
         (!f.school || a.school === f.school) &&
@@ -42,7 +42,7 @@ export async function getAlumni(f: Filters = {}): Promise<Alumnus[]> {
     rows = (await sql`
       SELECT * FROM alumni
       WHERE consent = true
-        AND (${q}::text IS NULL OR name ILIKE ${q} OR profession ILIKE ${q} OR employer ILIKE ${q} OR city ILIKE ${q})
+        AND (${q}::text IS NULL OR name ILIKE ${q} OR profession ILIKE ${q} OR employer ILIKE ${q} OR city ILIKE ${q} OR country ILIKE ${q} OR field ILIKE ${q})
         AND (${f.country ?? null}::text IS NULL OR country = ${f.country ?? null})
         AND (${f.field ?? null}::text IS NULL OR field = ${f.field ?? null})
         AND (${f.school ?? null}::text IS NULL OR school = ${f.school ?? null})

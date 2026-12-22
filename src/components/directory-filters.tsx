@@ -56,7 +56,7 @@ export function DirectoryFilters({ countries, fields, schools, years, values, ac
             <circle cx="9" cy="9" r="6" /><path d="M14 14l4 4" />
           </svg>
           <label htmlFor="q" className="sr-only">Search alumni</label>
-          <input id="q" name="q" type="search" defaultValue={values.q} placeholder="Search alumni" className="field !pl-11" />
+          <input id="q" name="q" type="search" defaultValue={values.q} placeholder="Search name, job, city or country" className="field !pl-11" />
         </div>
         <button
           type="button"
