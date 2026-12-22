@@ -6,7 +6,7 @@ import type { PoolClient } from "pg";
 import { getPool } from "@/lib/pool";
 import { requireAdmin } from "@/lib/viewer";
 import { isCountry } from "@/lib/countries";
-import { bool, cleanEmail, cleanPhone, cleanUrl, int, slugify, str, validBatch, EVENT_KINDS, FIELDS, NEWS_CATEGORIES, SCHOOLS } from "@/lib/form";
+import { bool, cleanEmail, cleanPhone, cleanFacebook, cleanLinkedin, cleanTelegram, int, slugify, str, validBatch, EVENT_KINDS, FIELDS, NEWS_CATEGORIES, SCHOOLS } from "@/lib/form";
 
 const inList = (l: readonly string[], v: string) => l.includes(v);
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
@@ -113,24 +113,24 @@ export async function saveAlumnus(fd: FormData) {
     name: str(fd, "name", 120), batch: int(fd, "batch"), school: str(fd, "school"), profession: str(fd, "profession", 120),
     employer: str(fd, "employer", 120), city: str(fd, "city", 80), country: str(fd, "country"), field: str(fd, "field"),
     bio: str(fd, "bio", 600), mentor: bool(fd, "mentor"), consent: bool(fd, "consent"), user: str(fd, "user"),
-    email: cleanEmail(str(fd, "contact_email", 120)), linkedin: cleanUrl(str(fd, "linkedin", 300)), phone: cleanPhone(str(fd, "phone", 30)),
+    email: cleanEmail(str(fd, "contact_email", 120)), linkedin: cleanLinkedin(str(fd, "linkedin", 300)), facebook: cleanFacebook(str(fd, "facebook", 300)), telegram: cleanTelegram(str(fd, "telegram", 300)), phone: cleanPhone(str(fd, "phone", 30)),
   };
   const back = id ? `/admin/directory/${id}` : "/admin/directory/new";
   if (!f.name || !validBatch(f.batch) || !inList(SCHOOLS, f.school) || !isCountry(f.country) || !f.profession) redirect(`${back}?e=1`);
-  if (f.email === null || f.linkedin === null || f.phone === null) redirect(`${back}?e=contact`);
+  if (f.email === null || f.linkedin === null || f.facebook === null || f.telegram === null || f.phone === null) redirect(`${back}?e=contact`);
   if (!f.field) f.field = "Other";
   const user = f.user || null;
   try {
     if (id) {
       await getPool().query(
-        `UPDATE alumni SET name=$2,batch=$3,school=$4,profession=$5,employer=$6,city=$7,country=$8,field=$9,bio=$10,mentor=$11,consent=$12,user_id=$13,contact_email=$14,linkedin=$15,phone=$16,updated_at=now() WHERE id=$1`,
-        [id, f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user, f.email, f.linkedin, f.phone],
+        `UPDATE alumni SET name=$2,batch=$3,school=$4,profession=$5,employer=$6,city=$7,country=$8,field=$9,bio=$10,mentor=$11,consent=$12,user_id=$13,contact_email=$14,linkedin=$15,phone=$16,facebook=$17,telegram=$18,updated_at=now() WHERE id=$1`,
+        [id, f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user, f.email, f.linkedin, f.phone, f.facebook, f.telegram],
       );
     } else {
       await getPool().query(
-        `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,bio,mentor,consent,user_id,contact_email,linkedin,phone)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-        [f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user, f.email, f.linkedin, f.phone],
+        `INSERT INTO alumni (name,batch,school,profession,employer,city,country,field,bio,mentor,consent,user_id,contact_email,linkedin,phone,facebook,telegram)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+        [f.name, f.batch, f.school, f.profession, f.employer, f.city, f.country, f.field, f.bio, f.mentor, f.consent, user, f.email, f.linkedin, f.phone, f.facebook, f.telegram],
       );
     }
   } catch (e) {

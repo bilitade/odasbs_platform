@@ -3,7 +3,7 @@ export type Alumnus = {
   id: number; name: string; batch: number; school: "Adama" | "Bishoftu";
   profession: string; employer: string; city: string; country: string;
   field: string; mentor: boolean; bio: string;
-  contact_email?: string; linkedin?: string; phone?: string; // shown only to approved members
+  contact_email?: string; linkedin?: string; facebook?: string; telegram?: string; phone?: string; // shown only to approved members
   consent: boolean; // alumnus agreed to be visible in the directory and on the map
 };
 export type News = { id: number; slug: string; title: string; date: string; category: string; excerpt: string; body: string };

@@ -18,8 +18,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   let rows: unknown[][] = [];
 
   if (kind === "alumni") {
-    headers = ["ID", "Name", "Class", "Campus", "Profession", "Employer", "City", "Country", "Field", "Mentor", "Visible in directory", "Contact email", "LinkedIn", "Phone", "Linked account", "Last updated"];
-    rows = (await listAlumni(sp)).rows.map((a) => [a.id, a.name, a.batch, a.school, a.profession, a.employer, a.city, a.country, a.field, yn(a.mentor), yn(a.consent), a.contact_email, a.linkedin, a.phone, a.account_email, a.updated_at]);
+    headers = ["ID", "Name", "Class", "Campus", "Profession", "Employer", "City", "Country", "Field", "Mentor", "Visible in directory", "Contact email", "LinkedIn", "Facebook", "Telegram", "Phone", "Linked account", "Last updated"];
+    rows = (await listAlumni(sp)).rows.map((a) => [a.id, a.name, a.batch, a.school, a.profession, a.employer, a.city, a.country, a.field, yn(a.mentor), yn(a.consent), a.contact_email, a.linkedin, a.facebook, a.telegram, a.phone, a.account_email, a.updated_at]);
   } else if (kind === "members") {
     headers = ["Name", "Email", "Status", "Role", "Sign-in method", "Joined", "Class", "Campus", "Country", "City", "Profession", "Employer", "Field", "Note to committee", "Linked alumni record"];
     rows = (await listMembers(sp)).rows.map((m) => [m.name, m.email, m.status, m.role, method(m.providers), m.createdAt, m.batch, m.school, m.country, m.city, m.profession, m.employer, m.field, m.note, m.linked_name]);

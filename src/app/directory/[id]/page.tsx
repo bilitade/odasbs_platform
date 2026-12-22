@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAlumnus } from "@/lib/db";
+import { FaFacebook, FaLinkedin, FaTelegram, FaWhatsapp } from "react-icons/fa6";
 import { Avatar } from "@/components/avatar";
 import { getViewer } from "@/lib/viewer";
 
@@ -19,9 +20,9 @@ export default async function Profile({ params }: PageProps<"/directory/[id]">) 
   if (!a) notFound();
   const viewer = await getViewer();
   const first = a.name.split(" ")[0];
-  const email = a.contact_email ?? "", linkedin = a.linkedin ?? "", phone = a.phone ?? "";
+  const email = a.contact_email ?? "", linkedin = a.linkedin ?? "", facebook = a.facebook ?? "", telegram = a.telegram ?? "", phone = a.phone ?? "";
   const digits = phone.replace(/\D/g, "");
-  const hasContact = Boolean(email || linkedin || phone);
+  const hasContact = Boolean(email || linkedin || facebook || telegram || phone);
   const mentorMail = email && a.mentor
     ? `mailto:${email}?subject=${encodeURIComponent("Mentorship request from an ODASBS alum")}&body=${encodeURIComponent(`Hello ${first},\n\nI found your profile on the ODASBS alumni platform and would love your guidance on…\n\nThank you,\n${viewer?.name ?? ""}`)}`
     : null;
@@ -69,10 +70,12 @@ export default async function Profile({ params }: PageProps<"/directory/[id]">) 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {email && <a href={`mailto:${email}`} className="btn btn-primary">Email {first}</a>}
                 {mentorMail && <a href={mentorMail} className="btn btn-secondary">Request mentorship</a>}
-                {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">LinkedIn</a>}
+                {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-secondary"><FaLinkedin aria-hidden />LinkedIn</a>}
+                {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer" className="btn btn-secondary"><FaFacebook aria-hidden />Facebook</a>}
+                {telegram && <a href={telegram} target="_blank" rel="noopener noreferrer" className="btn btn-secondary"><FaTelegram aria-hidden />Telegram</a>}
                 {phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="btn btn-secondary">Call</a>}
                 {phone && phone.trim().startsWith("+") && digits.length >= 8 && (
-                  <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">WhatsApp</a>
+                  <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary"><FaWhatsapp aria-hidden />WhatsApp</a>
                 )}
               </div>
             </>

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "My account" };
 export const dynamic = "force-dynamic";
 
 type App = { batch: number; school: string; country: string; city: string; profession: string; employer: string; field: string; note: string };
-type Mine = { id: number; name: string; batch: number; school: string; profession: string; employer: string; city: string; country: string; field: string; bio: string; mentor: boolean; consent: boolean; contact_email: string; linkedin: string; phone: string };
+type Mine = { id: number; name: string; batch: number; school: string; profession: string; employer: string; city: string; country: string; field: string; bio: string; mentor: boolean; consent: boolean; contact_email: string; linkedin: string; facebook: string; telegram: string; phone: string };
 
 const flash: Record<string, string> = {
   application: "Thanks. Your details were sent to the committee.",
@@ -43,7 +43,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         </div>
 
         {typeof saved === "string" && flash[saved] && <p role="status" className="mb-6 rounded-md bg-odaa-50 p-3 text-sm font-semibold text-odaa-800">{flash[saved]}</p>}
-        {e && <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm font-semibold text-accent">{e === "contact" ? "Check your contact details: use a valid email, a LinkedIn link starting with https:// and a phone number with digits only." : "Please check your details and try again."}</p>}
+        {e && <p role="alert" className="mb-6 rounded-md bg-red-50 p-3 text-sm font-semibold text-accent">{e === "contact" ? "Check your contact details: use a valid email, a phone number with digits only, a linkedin.com and facebook.com link, and a Telegram @username or t.me link." : "Please check your details and try again."}</p>}
 
         {state === "review" && (
           <div className="panel mb-8 p-6">
@@ -178,9 +178,17 @@ function ProfileForm({ p }: { p: Mine }) {
             <label className="label" htmlFor="phone">Phone or WhatsApp</label>
             <input id="phone" name="phone" type="tel" defaultValue={p.phone} placeholder="+251 …" autoComplete="tel" className="field" />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className="label" htmlFor="linkedin">LinkedIn</label>
-            <input id="linkedin" name="linkedin" type="url" defaultValue={p.linkedin} placeholder="https://www.linkedin.com/in/…" className="field" />
+            <input id="linkedin" name="linkedin" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} defaultValue={p.linkedin} placeholder="linkedin.com/in/…" className="field" />
+          </div>
+          <div>
+            <label className="label" htmlFor="facebook">Facebook</label>
+            <input id="facebook" name="facebook" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} defaultValue={p.facebook} placeholder="facebook.com/…" className="field" />
+          </div>
+          <div>
+            <label className="label" htmlFor="telegram">Telegram</label>
+            <input id="telegram" name="telegram" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} defaultValue={p.telegram} placeholder="@username or t.me/…" className="field" />
           </div>
         </fieldset>
         <fieldset className="space-y-2 rounded-md bg-odaa-50 p-4 sm:col-span-2">

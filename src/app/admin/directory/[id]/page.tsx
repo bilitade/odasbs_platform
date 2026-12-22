@@ -10,7 +10,7 @@ import { deleteAlumnus, saveAlumnus } from "../../actions";
 
 export const metadata = { title: "Alumni record" };
 
-type A = { id: number; name: string; batch: number; school: string; profession: string; employer: string; city: string; country: string; field: string; bio: string; mentor: boolean; consent: boolean; user_id: string | null; contact_email: string; linkedin: string; phone: string };
+type A = { id: number; name: string; batch: number; school: string; profession: string; employer: string; city: string; country: string; field: string; bio: string; mentor: boolean; consent: boolean; user_id: string | null; contact_email: string; linkedin: string; facebook: string; telegram: string; phone: string };
 
 export default async function Edit({ params, searchParams }: PageProps<"/admin/directory/[id]">) {
   const { id } = await params;
@@ -26,7 +26,7 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/d
     <>
       <Link href="/admin/directory" className="mb-6 inline-block text-sm font-bold text-odaa-800 underline underline-offset-4">← Back to directory</Link>
       <FormError show={e === "1"}>Please fill in the name, class year, campus, country and profession.</FormError>
-      <FormError show={e === "contact"}>Check the contact details: a valid email, a LinkedIn link starting with https:// and a phone number.</FormError>
+      <FormError show={e === "contact"}>Check the contact details: a valid email, a phone number, linkedin.com and facebook.com links, and a Telegram @username or t.me link.</FormError>
       <FormError show={e === "linked"}>That account is already linked to another record.</FormError>
       <form action={saveAlumnus} className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5 sm:p-8">
         <input type="hidden" name="id" value={a?.id ?? 0} />
@@ -81,11 +81,19 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/d
           <label className="label" htmlFor="phone">Phone or WhatsApp</label>
           <input id="phone" name="phone" type="tel" defaultValue={a?.phone} className="field" />
         </div>
-        <div className="sm:col-span-2">
+        <div>
           <label className="label" htmlFor="linkedin">LinkedIn</label>
-          <input id="linkedin" name="linkedin" type="url" defaultValue={a?.linkedin} placeholder="https://www.linkedin.com/in/…" className="field" />
-          <p className="mt-1.5 text-xs text-muted">Contact details are shown only to signed-in, approved members.</p>
+          <input id="linkedin" name="linkedin" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} defaultValue={a?.linkedin} placeholder="linkedin.com/in/…" className="field" />
         </div>
+        <div>
+          <label className="label" htmlFor="facebook">Facebook</label>
+          <input id="facebook" name="facebook" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} defaultValue={a?.facebook} placeholder="facebook.com/…" className="field" />
+        </div>
+        <div>
+          <label className="label" htmlFor="telegram">Telegram</label>
+          <input id="telegram" name="telegram" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} defaultValue={a?.telegram} placeholder="@username or t.me/…" className="field" />
+        </div>
+        <p className="self-end text-xs text-muted">Contact details are shown only to signed-in, approved members.</p>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="user">Connected account</label>
           <select id="user" name="user" defaultValue={a?.user_id ?? ""} className="field">
